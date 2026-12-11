@@ -71,6 +71,10 @@ export const GameBoard: React.FC<GameBoardProps> = ({
   const [chosenPayColor, setChosenPayColor] = useState<TrainColor | undefined>(undefined);
   const [highlightedCities, setHighlightedCities] = useState<string[]>([]);
   const [selectedMissionIds, setSelectedMissionIds] = useState<string[]>([]);
+  const [isFullMap, setIsFullMap] = useState(false);
+  const [pendingDrawChoice, setPendingDrawChoice] = useState<
+    { type: 'faceUp'; index: number; card: TrainColor } | { type: 'deck' } | null
+  >(null);
 
   const currentPlayer = game.players[game.currentPlayerIndex];
   const canStartAction = game.turnState === 'choosing';
@@ -256,11 +260,23 @@ export const GameBoard: React.FC<GameBoardProps> = ({
         </div>
       </div>
 
-      {/* Main Content Grid — Landscape & Desktop Side-by-Side */}
-      <main className="flex-1 max-w-[1600px] w-full mx-auto p-2 sm:p-3 grid grid-cols-1 md:grid-cols-12 landscape:grid-cols-12 gap-2.5 sm:gap-3">
+      {/* Main Content Grid — Narrower Card Panel + Optional Full-Screen Map */}
+      <main
+        className={`flex-1 max-w-[1600px] w-full mx-auto p-2 sm:p-3 grid gap-2.5 sm:gap-3 ${
+          isFullMap
+            ? 'grid-cols-1'
+            : 'grid-cols-1 md:grid-cols-[1fr_280px] landscape:grid-cols-[1fr_248px] xl:grid-cols-[1fr_320px]'
+        }`}
+      >
         {/* Map Column */}
-        <div className="md:col-span-7 lg:col-span-8 landscape:col-span-7 xl:landscape:col-span-8 flex flex-col gap-2">
-          <div className="h-[260px] sm:h-[380px] md:h-[460px] lg:h-[520px] landscape:h-[calc(100vh-140px)] landscape:min-h-[250px] w-full">
+        <div className="min-w-0 flex flex-col gap-2">
+          <div
+            className={`w-full ${
+              isFullMap
+                ? 'h-[calc(100vh-118px)] min-h-[300px]'
+                : 'h-[260px] sm:h-[380px] md:h-[460px] lg:h-[520px] landscape:h-[calc(100vh-130px)] landscape:min-h-[250px]'
+            }`}
+          >
             <USAMap
               players={game.players}
               currentPlayer={currentPlayer}
@@ -269,6 +285,8 @@ export const GameBoard: React.FC<GameBoardProps> = ({
               selectedRouteId={selectedRoute?.id ?? null}
               highlightedCities={highlightedCities}
               onSelectRoute={handleSelectRoute}
+              isFullMap={isFullMap}
+              onToggleFullMap={() => setIsFullMap((v) => !v)}
             />
           </div>
 
@@ -365,56 +383,57 @@ export const GameBoard: React.FC<GameBoardProps> = ({
           )}
         </div>
 
-        {/* Right / Bottom Control Panel */}
-        <div className="md:col-span-5 lg:col-span-4 landscape:col-span-5 xl:landscape:col-span-4 landscape:max-h-[calc(100vh-140px)] bg-slate-900 border border-slate-800 rounded-xl flex flex-col overflow-hidden">
+        {/* Right / Bottom Control Panel (Hidden in Full-Screen Map mode) */}
+        {!isFullMap && (
+        <div className="min-w-0 landscape:max-h-[calc(100vh-130px)] bg-slate-900 border border-slate-800 rounded-xl flex flex-col overflow-hidden">
           {/* Tabs */}
           <div className="grid grid-cols-3 border-b border-slate-800 bg-slate-950/60">
             <button
               onClick={() => setActiveTab('cards')}
-              className={`py-2.5 text-xs font-bold uppercase tracking-wider flex items-center justify-center gap-1.5 border-b-2 transition cursor-pointer ${
+              className={`py-2 text-[11px] font-bold uppercase tracking-wider flex items-center justify-center gap-1 border-b-2 transition cursor-pointer ${
                 activeTab === 'cards'
                   ? 'border-amber-400 text-amber-400 bg-slate-900'
                   : 'border-transparent text-slate-400 hover:text-slate-200'
               }`}
             >
               <Layers className="w-3.5 h-3.5 shrink-0" />
-              Cards
+              抽卡
             </button>
             <button
               onClick={() => setActiveTab('missions')}
-              className={`py-2.5 text-xs font-bold uppercase tracking-wider flex items-center justify-center gap-1.5 border-b-2 transition cursor-pointer ${
+              className={`py-2 text-[11px] font-bold uppercase tracking-wider flex items-center justify-center gap-1 border-b-2 transition cursor-pointer ${
                 activeTab === 'missions'
                   ? 'border-amber-400 text-amber-400 bg-slate-900'
                   : 'border-transparent text-slate-400 hover:text-slate-200'
               }`}
             >
               <Ticket className="w-3.5 h-3.5 shrink-0" />
-              Missions
+              任務
             </button>
             <button
               onClick={() => setActiveTab('routes')}
-              className={`py-2.5 text-xs font-bold uppercase tracking-wider flex items-center justify-center gap-1.5 border-b-2 transition cursor-pointer ${
+              className={`py-2 text-[11px] font-bold uppercase tracking-wider flex items-center justify-center gap-1 border-b-2 transition cursor-pointer ${
                 activeTab === 'routes'
                   ? 'border-amber-400 text-amber-400 bg-slate-900'
                   : 'border-transparent text-slate-400 hover:text-slate-200'
               }`}
             >
               <RouteIcon className="w-3.5 h-3.5 shrink-0" />
-              Routes ({claimableRoutes.length})
+              路線({claimableRoutes.length})
             </button>
           </div>
 
-          <div className="p-3.5 sm:p-4 overflow-y-auto flex-1 space-y-4">
+          <div className="p-2.5 sm:p-3 overflow-y-auto flex-1 space-y-3">
             {activeTab === 'cards' && (
               <>
                 {/* Active Event Card if any */}
                 {currentPlayer.activeEvent && (
-                  <div className="p-3 rounded-xl bg-sky-500/15 border border-sky-400/40 text-xs">
+                  <div className="p-2.5 rounded-xl bg-sky-500/15 border border-sky-400/40 text-xs">
                     <div className="font-bold text-sky-300 flex items-center gap-1.5">
                       <Sparkles className="w-3.5 h-3.5" />
-                      Active Event: {currentPlayer.activeEvent.name}
+                      效果中: {currentPlayer.activeEvent.name}
                     </div>
-                    <div className="text-slate-300 mt-0.5">
+                    <div className="text-slate-300 mt-0.5 text-[11px]">
                       {currentPlayer.activeEvent.description}
                     </div>
                   </div>
@@ -422,51 +441,103 @@ export const GameBoard: React.FC<GameBoardProps> = ({
 
                 {/* Train Card Market */}
                 <div>
-                  <div className="flex items-center justify-between mb-2">
-                    <h3 className="text-xs font-bold uppercase tracking-wider text-slate-400">
-                      Train Card Market ({game.trainDeck.length} in deck)
+                  <div className="flex items-center justify-between mb-1.5">
+                    <h3 className="text-[11px] font-bold uppercase tracking-wider text-slate-400">
+                      車票牌面 (餘 {game.trainDeck.length})
                     </h3>
                     {isDrawingSecond && (
                       <span className="text-[11px] font-bold text-amber-400">
-                        Pick 1 more card
+                        再抽 1 張
                       </span>
                     )}
                   </div>
 
-                  <div className="grid grid-cols-3 gap-2">
+                  <div className="grid grid-cols-3 gap-1.5">
                     {game.faceUpCards.map((card, idx) => {
                       const style = TRAIN_CARD_STYLES[card];
                       const disabled = isDrawingSecond && card === 'wild';
+                      const isPicked =
+                        pendingDrawChoice?.type === 'faceUp' &&
+                        pendingDrawChoice.index === idx;
                       return (
                         <button
                           key={`${card}-${idx}`}
                           disabled={disabled}
-                          onClick={() => onDrawFaceUp(idx)}
-                          className={`py-3 px-2 rounded-xl border-2 font-bold text-xs shadow transition flex flex-col items-center justify-center gap-0.5 ${
+                          onClick={() =>
+                            setPendingDrawChoice(
+                              isPicked ? null : { type: 'faceUp', index: idx, card }
+                            )
+                          }
+                          className={`py-2.5 px-1.5 rounded-xl border-2 font-bold text-[11px] shadow transition flex flex-col items-center justify-center gap-0.5 ${
                             style.bg
                           } ${style.border} ${style.text} ${
+                            isPicked
+                              ? 'ring-2 ring-amber-300 scale-[1.03]'
+                              : ''
+                          } ${
                             disabled
                               ? 'opacity-35 cursor-not-allowed'
                               : 'hover:scale-[1.03] cursor-pointer'
                           }`}
                         >
-                          <span>{card === 'wild' ? '★ WILD' : style.label}</span>
+                          <span>{card === 'wild' ? '★ 萬能' : style.label.split(' ')[0]}</span>
                           {card === 'wild' && (
-                            <span className="text-[9px] opacity-80">Full Turn</span>
+                            <span className="text-[9px] opacity-80">全回合</span>
                           )}
                         </button>
                       );
                     })}
 
                     <button
-                      onClick={onDrawDeck}
+                      onClick={() =>
+                        setPendingDrawChoice(
+                          pendingDrawChoice?.type === 'deck' ? null : { type: 'deck' }
+                        )
+                      }
                       disabled={game.trainDeck.length === 0 && game.trainDiscard.length === 0}
-                      className="py-3 px-2 rounded-xl border-2 border-dashed border-slate-600 bg-slate-950 hover:border-amber-400 text-slate-200 font-bold text-xs transition flex flex-col items-center justify-center cursor-pointer"
+                      className={`py-2.5 px-1.5 rounded-xl border-2 border-dashed bg-slate-950 text-slate-200 font-bold text-[11px] transition flex flex-col items-center justify-center cursor-pointer ${
+                        pendingDrawChoice?.type === 'deck'
+                          ? 'border-amber-400 ring-2 ring-amber-300'
+                          : 'border-slate-600 hover:border-amber-400'
+                      }`}
                     >
-                      <span>Deck</span>
-                      <span className="text-[10px] text-slate-400">Mystery</span>
+                      <span>牌庫</span>
+                      <span className="text-[9px] text-slate-400">盲抽</span>
                     </button>
                   </div>
+
+                  {/* Confirmation Bar for Card Draw */}
+                  {pendingDrawChoice && (
+                    <div className="mt-2 p-2 rounded-xl bg-amber-500/15 border border-amber-400/50 flex items-center justify-between gap-2">
+                      <span className="text-[11px] font-bold text-amber-200 truncate">
+                        已選：
+                        {pendingDrawChoice.type === 'deck'
+                          ? '牌庫盲抽'
+                          : TRAIN_CARD_STYLES[pendingDrawChoice.card].label}
+                      </span>
+                      <div className="flex items-center gap-1.5 shrink-0">
+                        <button
+                          onClick={() => {
+                            if (pendingDrawChoice.type === 'deck') {
+                              onDrawDeck();
+                            } else {
+                              onDrawFaceUp(pendingDrawChoice.index);
+                            }
+                            setPendingDrawChoice(null);
+                          }}
+                          className="px-2.5 py-1 rounded-lg bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-bold text-xs cursor-pointer"
+                        >
+                          ✓ 確認
+                        </button>
+                        <button
+                          onClick={() => setPendingDrawChoice(null)}
+                          className="px-2 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-300 text-xs cursor-pointer"
+                        >
+                          取消
+                        </button>
+                      </div>
+                    </div>
+                  )}
                 </div>
 
                 {/* Special Turn Actions */}
@@ -677,6 +748,7 @@ export const GameBoard: React.FC<GameBoardProps> = ({
             )}
           </div>
         </div>
+        )}
       </main>
 
       {/* Mission Selection Modal */}
