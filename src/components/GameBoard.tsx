@@ -30,6 +30,8 @@ import { USAMap } from './USAMap';
 
 interface GameBoardProps {
   game: GameState;
+  lang: 'zh' | 'en';
+  onToggleLang: () => void;
   onDrawFaceUp: (index: number) => void;
   onDrawDeck: () => void;
   onClaimRoute: (routeId: string, chosenColor?: TrainColor) => void;
@@ -56,6 +58,8 @@ const HAND_ORDER: TrainColor[] = [
 
 export const GameBoard: React.FC<GameBoardProps> = ({
   game,
+  lang,
+  onToggleLang,
   onDrawFaceUp,
   onDrawDeck,
   onClaimRoute,
@@ -135,9 +139,9 @@ export const GameBoard: React.FC<GameBoardProps> = ({
     canClaimRoute(currentPlayer, selectedRoute, game.claimedRoutes);
 
   return (
-    <div className="min-h-screen bg-slate-950 text-slate-100 flex flex-col">
+    <div className="h-dvh overflow-hidden bg-slate-950 text-slate-100 flex flex-col">
       {/* Top Header Bar */}
-      <header className="sticky top-0 z-30 bg-slate-900/95 backdrop-blur border-b border-slate-800 px-3 sm:px-4 py-2 landscape:py-1.5">
+      <header className="shrink-0 z-30 bg-slate-900/95 backdrop-blur border-b border-slate-800 px-3 sm:px-4 py-1.5">
         <div className="max-w-[1600px] mx-auto flex flex-wrap items-center justify-between gap-2">
           {/* Current Turn Indicator */}
           <div className="flex items-center gap-2">
@@ -148,21 +152,18 @@ export const GameBoard: React.FC<GameBoardProps> = ({
             <div>
               <div className="flex items-center gap-2">
                 <span className="font-bold text-white text-sm sm:text-base">
-                  {currentPlayer.name} 的回合
+                  {lang === 'en' ? `${currentPlayer.name}'s Turn` : `${currentPlayer.name} 的回合`}
                 </span>
                 <span className="text-[11px] px-2 py-0.5 rounded-full bg-slate-800 text-slate-300 font-medium">
-                  第 {game.turnNumber} 回合
+                  {lang === 'en' ? `Turn ${game.turnNumber}` : `第 ${game.turnNumber} 回合`}
                 </span>
                 {game.finalRoundTurnsLeft !== null && (
                   <span className="text-[11px] px-2 py-0.5 rounded-full bg-rose-500/20 text-rose-300 border border-rose-500/40 font-bold animate-pulse">
-                    最後回合 ({game.finalRoundTurnsLeft})
+                    {lang === 'en'
+                      ? `Final (${game.finalRoundTurnsLeft})`
+                      : `最後回合 (${game.finalRoundTurnsLeft})`}
                   </span>
                 )}
-              </div>
-              <div className="text-[11px] text-slate-400 landscape:hidden sm:block">
-                {isDrawingSecond
-                  ? '請再抽 1 張車票卡完成回合'
-                  : '抽 2 張車票、佔領路線、抽任務或抽港鐵事件卡'}
               </div>
             </div>
           </div>
@@ -174,7 +175,7 @@ export const GameBoard: React.FC<GameBoardProps> = ({
               return (
                 <div
                   key={p.id}
-                  className={`flex items-center gap-1.5 px-2.5 py-1 rounded-lg text-xs border shrink-0 transition ${
+                  className={`flex items-center gap-1.5 px-2 py-0.5 rounded-lg text-xs border shrink-0 transition ${
                     isCurrent
                       ? 'bg-slate-800 border-amber-400/70 text-white shadow'
                       : 'bg-slate-950/70 border-slate-800 text-slate-400'
@@ -184,7 +185,7 @@ export const GameBoard: React.FC<GameBoardProps> = ({
                     className="w-2.5 h-2.5 rounded-full"
                     style={{ backgroundColor: p.colorHex }}
                   />
-                  <span className="font-semibold truncate max-w-[72px]">{p.name}</span>
+                  <span className="font-semibold truncate max-w-[64px]">{p.name}</span>
                   <span className="font-bold text-amber-400">{getPlayerLiveScore(p)}</span>
                   <span className="text-[10px] text-slate-400 flex items-center gap-0.5">
                     <Train className="w-3 h-3" />
@@ -195,26 +196,33 @@ export const GameBoard: React.FC<GameBoardProps> = ({
             })}
           </div>
 
-          {/* Utility Buttons */}
-          <div className="flex items-center gap-1.5">
+          {/* Utility Buttons + Language Toggle */}
+          <div className="flex items-center gap-1">
+            <button
+              onClick={onToggleLang}
+              className="px-2 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-amber-300 text-xs font-bold cursor-pointer"
+              title="Switch Language 切換語言"
+            >
+              {lang === 'zh' ? 'EN' : '繁'}
+            </button>
             <button
               onClick={onOpenHowToPlay}
-              className="p-1.5 sm:p-2 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-200 cursor-pointer"
-              title="玩法說明 How to Play"
+              className="p-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-200 cursor-pointer"
+              title={lang === 'en' ? 'How to Play' : '玩法說明'}
             >
               <BookOpen className="w-4 h-4" />
             </button>
             <button
               onClick={onFinishEarly}
-              className="p-1.5 sm:p-2 rounded-lg bg-slate-800 hover:bg-slate-700 text-amber-400 cursor-pointer"
-              title="結束遊戲並計分 End Game"
+              className="p-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-amber-400 cursor-pointer"
+              title={lang === 'en' ? 'End Game' : '結束遊戲並計分'}
             >
               <Flag className="w-4 h-4" />
             </button>
             <button
               onClick={onGoHome}
-              className="p-1.5 sm:p-2 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-200 cursor-pointer"
-              title="返回首頁 Home"
+              className="p-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-200 cursor-pointer"
+              title={lang === 'en' ? 'Home' : '返回首頁'}
             >
               <Home className="w-4 h-4" />
             </button>
@@ -224,57 +232,60 @@ export const GameBoard: React.FC<GameBoardProps> = ({
 
       {/* Event / Bonus Toast Banner */}
       {game.lastEventBanner && (
-        <div className="bg-amber-500/15 border-b border-amber-500/30 px-4 py-1 text-center text-xs sm:text-sm font-semibold text-amber-300">
+        <div className="shrink-0 bg-amber-500/15 border-b border-amber-500/30 px-3 py-1 text-center text-xs font-semibold text-amber-300 truncate">
           🚇 {game.lastEventBanner}
         </div>
       )}
 
-      {/* Always-Visible Current Player Hand Bar (Easy to see in both Portrait & Landscape) */}
-      <div className="bg-slate-900/80 border-b border-slate-800/90 px-3 sm:px-4 py-1.5">
+      {/* Always-Visible Current Player Hand Bar */}
+      <div className="shrink-0 bg-slate-900/80 border-b border-slate-800/90 px-3 sm:px-4 py-1.5">
         <div className="max-w-[1600px] mx-auto flex items-center gap-2 overflow-x-auto">
           <span className="text-[11px] font-bold text-slate-300 shrink-0 flex items-center gap-1">
-            🃏 手牌 ({currentPlayer.hand.length}):
+            🃏 {lang === 'en' ? `Hand (${currentPlayer.hand.length}):` : `手牌 (${currentPlayer.hand.length}):`}
           </span>
           {currentPlayer.hand.length === 0 ? (
-            <span className="text-[11px] text-slate-500">暫無車票卡</span>
+            <span className="text-[11px] text-slate-500">
+              {lang === 'en' ? 'No cards' : '暫無車票卡'}
+            </span>
           ) : (
             <div className="flex items-center gap-1.5 shrink-0">
               {(['red', 'blue', 'green', 'yellow', 'orange', 'purple', 'white', 'wild'] as TrainColor[])
                 .filter((c) => handCounts[c] > 0)
                 .map((color) => {
-                const st = TRAIN_CARD_STYLES[color];
-                return (
-                  <span
-                    key={`bar-${color}`}
-                    className={`inline-flex items-center gap-1 px-2 py-0.5 rounded-md border text-[11px] font-bold shadow-sm ${st.bg} ${st.border} ${st.text}`}
-                  >
-                    <span>{st.label.split(' ')[0]}</span>
-                    <span className="px-1 rounded bg-black/25 text-[10px]">
-                      ×{handCounts[color]}
+                  const st = TRAIN_CARD_STYLES[color];
+                  const labelText = lang === 'en' ? st.label.split(' ')[1] ?? st.label : st.label.split(' ')[0];
+                  return (
+                    <span
+                      key={`bar-${color}`}
+                      className={`inline-flex items-center gap-1 px-2 py-0.5 rounded-md border text-[11px] font-bold shadow-sm ${st.bg} ${st.border} ${st.text}`}
+                    >
+                      <span>{labelText}</span>
+                      <span className="px-1 rounded bg-black/25 text-[10px]">
+                        ×{handCounts[color]}
+                      </span>
                     </span>
-                  </span>
-                );
-              })}
+                  );
+                })}
             </div>
           )}
         </div>
       </div>
 
-      {/* Main Content Grid — Narrower Card Panel + Optional Full-Screen Map */}
+      {/* Main Content — Frozen Map in Portrait + Narrower Card Panel in Landscape */}
       <main
-        className={`flex-1 max-w-[1600px] w-full mx-auto p-2 sm:p-3 grid gap-2.5 sm:gap-3 ${
+        className={`flex-1 min-h-0 max-w-[1600px] w-full mx-auto p-2 flex flex-col gap-2 ${
           isFullMap
-            ? 'grid-cols-1'
-            : 'grid-cols-1 md:grid-cols-[1fr_280px] landscape:grid-cols-[1fr_248px] xl:grid-cols-[1fr_320px]'
+            ? 'md:grid md:grid-cols-1 landscape:grid landscape:grid-cols-1'
+            : 'md:grid md:grid-cols-[1fr_230px] landscape:grid landscape:grid-cols-[1fr_205px] xl:grid-cols-[1fr_265px]'
         }`}
       >
-        {/* Map Column */}
-        <div className="min-w-0 flex flex-col gap-2">
+        {/* Map Column (Frozen at top in portrait!) */}
+        <div className={`min-w-0 flex flex-col gap-2 ${isFullMap ? 'flex-1 min-h-0' : 'shrink-0 md:h-full landscape:h-full'}`}>
           <div
             className={`w-full ${
               isFullMap
-                ? 'h-[calc(100vh-118px)] min-h-[300px]'
-                : 'h-[260px] sm:h-[380px] md:h-[460px] lg:h-[520px] landscape:h-[calc(100vh-130px)] landscape:min-h-[250px]'
+                ? 'flex-1 min-h-0'
+                : 'h-[36vh] min-h-[210px] max-h-[340px] md:h-full md:max-h-none landscape:h-full landscape:max-h-none'
             }`}
           >
             <USAMap
@@ -287,6 +298,7 @@ export const GameBoard: React.FC<GameBoardProps> = ({
               onSelectRoute={handleSelectRoute}
               isFullMap={isFullMap}
               onToggleFullMap={() => setIsFullMap((v) => !v)}
+              lang={lang}
             />
           </div>
 
@@ -383,11 +395,11 @@ export const GameBoard: React.FC<GameBoardProps> = ({
           )}
         </div>
 
-        {/* Right / Bottom Control Panel (Hidden in Full-Screen Map mode) */}
+        {/* Right / Bottom Control Panel (Hidden in Full-Screen Map mode; scrolls independently below frozen map in portrait) */}
         {!isFullMap && (
-        <div className="min-w-0 landscape:max-h-[calc(100vh-130px)] bg-slate-900 border border-slate-800 rounded-xl flex flex-col overflow-hidden">
+        <div className="flex-1 min-h-0 min-w-0 bg-slate-900 border border-slate-800 rounded-xl flex flex-col overflow-hidden">
           {/* Tabs */}
-          <div className="grid grid-cols-3 border-b border-slate-800 bg-slate-950/60">
+          <div className="shrink-0 grid grid-cols-3 border-b border-slate-800 bg-slate-950/60">
             <button
               onClick={() => setActiveTab('cards')}
               className={`py-2 text-[11px] font-bold uppercase tracking-wider flex items-center justify-center gap-1 border-b-2 transition cursor-pointer ${
@@ -397,7 +409,7 @@ export const GameBoard: React.FC<GameBoardProps> = ({
               }`}
             >
               <Layers className="w-3.5 h-3.5 shrink-0" />
-              抽卡
+              {lang === 'en' ? 'Cards' : '抽卡'}
             </button>
             <button
               onClick={() => setActiveTab('missions')}
@@ -408,7 +420,7 @@ export const GameBoard: React.FC<GameBoardProps> = ({
               }`}
             >
               <Ticket className="w-3.5 h-3.5 shrink-0" />
-              任務
+              {lang === 'en' ? 'Missions' : '任務'}
             </button>
             <button
               onClick={() => setActiveTab('routes')}
@@ -419,7 +431,7 @@ export const GameBoard: React.FC<GameBoardProps> = ({
               }`}
             >
               <RouteIcon className="w-3.5 h-3.5 shrink-0" />
-              路線({claimableRoutes.length})
+              {lang === 'en' ? `Routes(${claimableRoutes.length})` : `路線(${claimableRoutes.length})`}
             </button>
           </div>
 

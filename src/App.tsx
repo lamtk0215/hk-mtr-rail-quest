@@ -29,10 +29,29 @@ type Screen = 'home' | 'setup' | 'game' | 'results';
 
 export default function App() {
   const [screen, setScreen] = useState<Screen>('home');
+  const [lang, setLang] = useState<'zh' | 'en'>(() => {
+    try {
+      return localStorage.getItem('hk_mtr_lang_v1') === 'en' ? 'en' : 'zh';
+    } catch {
+      return 'zh';
+    }
+  });
   const [game, setGame] = useState<GameState | null>(() => loadCurrentGame());
   const [history, setHistory] = useState<GameHistoryEntry[]>(() => loadGameHistory());
   const [showHowToPlay, setShowHowToPlay] = useState(false);
   const [showHistory, setShowHistory] = useState(false);
+
+  const handleToggleLang = () => {
+    setLang((prev) => {
+      const next = prev === 'zh' ? 'en' : 'zh';
+      try {
+        localStorage.setItem('hk_mtr_lang_v1', next);
+      } catch {
+        // Ignore
+      }
+      return next;
+    });
+  };
 
   // Persist active game to LocalStorage
   useEffect(() => {
@@ -102,6 +121,8 @@ export default function App() {
       {screen === 'home' && (
         <HomeScreen
           hasSavedGame={Boolean(game && !game.isFinished)}
+          lang={lang}
+          onToggleLang={handleToggleLang}
           onContinueGame={() => setScreen('game')}
           onNewGame={() => setScreen('setup')}
           onOpenHowToPlay={() => setShowHowToPlay(true)}
@@ -119,6 +140,8 @@ export default function App() {
       {screen === 'game' && game && (
         <GameBoard
           game={game}
+          lang={lang}
+          onToggleLang={handleToggleLang}
           onDrawFaceUp={(idx) => updateGame((g) => drawFaceUpCard(g, idx))}
           onDrawDeck={() => updateGame((g) => drawDeckCard(g))}
           onClaimRoute={(routeId, color?: TrainColor) =>

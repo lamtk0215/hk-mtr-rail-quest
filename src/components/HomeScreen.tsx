@@ -3,6 +3,8 @@ import { Train, Play, BookOpen, Trophy, RotateCcw, MapPin } from 'lucide-react';
 
 interface HomeScreenProps {
   hasSavedGame: boolean;
+  lang: 'zh' | 'en';
+  onToggleLang: () => void;
   onContinueGame: () => void;
   onNewGame: () => void;
   onOpenHowToPlay: () => void;
@@ -11,6 +13,8 @@ interface HomeScreenProps {
 
 export const HomeScreen: React.FC<HomeScreenProps> = ({
   hasSavedGame,
+  lang,
+  onToggleLang,
   onContinueGame,
   onNewGame,
   onOpenHowToPlay,
@@ -23,19 +27,28 @@ export const HomeScreen: React.FC<HomeScreenProps> = ({
       <div className="pointer-events-none absolute -bottom-32 -right-32 w-96 h-96 bg-blue-600/20 rounded-full blur-3xl" />
 
       <div className="relative z-10 w-full max-w-lg bg-slate-900/90 backdrop-blur border border-slate-800 rounded-2xl p-6 sm:p-8 shadow-2xl">
+        <button
+          onClick={onToggleLang}
+          className="absolute top-4 right-4 px-2.5 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 border border-slate-700 text-xs font-bold text-amber-300 cursor-pointer transition"
+        >
+          {lang === 'zh' ? 'EN' : '繁中'}
+        </button>
+
         <div className="flex flex-col items-center text-center">
           <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-red-500/15 border border-red-500/30 text-red-400 text-xs font-semibold tracking-wider uppercase mb-4">
-            <span>🚇</span> 香港地鐵特別版 · HK MTR Edition <span>🇭🇰</span>
+            <span>🚇</span> {lang === 'en' ? 'HK MTR Edition' : '香港地鐵特別版'} <span>🇭🇰</span>
           </div>
 
           <h1 className="text-4xl sm:text-5xl font-bold tracking-tight text-white">
             HK MTR Rail Quest
           </h1>
           <div className="mt-1 text-lg font-semibold text-red-400">
-            香港地鐵大冒險
+            {lang === 'en' ? 'Hong Kong Subway Board Game' : '香港地鐵大冒險'}
           </div>
           <p className="mt-3 text-sm sm:text-base text-slate-400 max-w-md">
-            穿梭港島、九龍、新界及大嶼山 35 個港鐵車站！佔領路線、完成目的地任務，挑戰 6 大地鐵幹線與港鐵特別事件卡。
+            {lang === 'en'
+              ? 'Claim MTR routes across 35 Hong Kong stations, complete destination missions, and conquer 6 MTR Line Challenges!'
+              : '穿梭港島、九龍、新界及大嶼山 35 個港鐵車站！佔領路線、完成目的地任務，挑戰 6 大地鐵幹線與港鐵特別事件卡。'}
           </p>
 
           <div className="mt-6 grid grid-cols-3 gap-2 w-full text-center">

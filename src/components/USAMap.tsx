@@ -22,6 +22,7 @@ interface USAMapProps {
   onSelectRoute: (route: Route) => void;
   isFullMap?: boolean;
   onToggleFullMap?: () => void;
+  lang?: 'zh' | 'en';
 }
 
 function getRouteCurve(from: City, to: City, curveOffset = 0) {
@@ -57,13 +58,21 @@ export const USAMap: React.FC<USAMapProps> = ({
   onSelectRoute,
   isFullMap = false,
   onToggleFullMap,
+  lang = 'zh',
 }) => {
   const [zoom, setZoom] = useState(1);
   const [pan, setPan] = useState({ x: 0, y: 0 });
   const [isDragging, setIsDragging] = useState(false);
   const dragStartRef = useRef<{ x: number; y: number; panX: number; panY: number } | null>(null);
   const activePointersRef = useRef<Map<number, { x: number; y: number }>>(new Map());
-  const pinchStartRef = useRef<{ dist: number; zoom: number } | null>(null);
+  const pinchStartRef = useRef<{
+    dist: number;
+    zoom: number;
+    midX: number;
+    midY: number;
+    panX: number;
+    panY: number;
+  } | null>(null);
   const [hoveredCity, setHoveredCity] = useState<City | null>(null);
 
   const playerColorById = useMemo(() => {
@@ -92,10 +101,19 @@ export const USAMap: React.FC<USAMapProps> = ({
     activePointersRef.current.set(e.pointerId, { x: e.clientX, y: e.clientY });
 
     if (activePointersRef.current.size === 2) {
-      // Start two-finger pinch-to-zoom
+      // Start two-finger pinch-to-zoom + pan
       const pts = Array.from(activePointersRef.current.values());
       const dist = Math.hypot(pts[0].x - pts[1].x, pts[0].y - pts[1].y);
-      pinchStartRef.current = { dist: Math.max(dist, 10), zoom };
+      const midX = (pts[0].x + pts[1].x) / 2;
+      const midY = (pts[0].y + pts[1].y) / 2;
+      pinchStartRef.current = {
+        dist: Math.max(dist, 10),
+        zoom,
+        midX,
+        midY,
+        panX: pan.x,
+        panY: pan.y,
+      };
       setIsDragging(false);
       dragStartRef.current = null;
       try {
@@ -126,14 +144,28 @@ export const USAMap: React.FC<USAMapProps> = ({
       activePointersRef.current.set(e.pointerId, { x: e.clientX, y: e.clientY });
     }
 
-    // Two-finger pinch zoom
+    // Two-finger pinch zoom + simultaneous pan
     if (activePointersRef.current.size === 2 && pinchStartRef.current) {
       const pts = Array.from(activePointersRef.current.values());
       const dist = Math.hypot(pts[0].x - pts[1].x, pts[0].y - pts[1].y);
+      const midX = (pts[0].x + pts[1].x) / 2;
+      const midY = (pts[0].y + pts[1].y) / 2;
       const scale = dist / pinchStartRef.current.dist;
       const nextZoom = Math.max(1, Math.min(3.2, +(pinchStartRef.current.zoom * scale).toFixed(2)));
       setZoom(nextZoom);
-      if (nextZoom === 1) setPan({ x: 0, y: 0 });
+
+      if (nextZoom === 1) {
+        setPan({ x: 0, y: 0 });
+      } else {
+        const dx = midX - pinchStartRef.current.midX;
+        const dy = midY - pinchStartRef.current.midY;
+        const maxPanX = (MAP_WIDTH * (nextZoom - 1)) / 2 + 120;
+        const maxPanY = (MAP_HEIGHT * (nextZoom - 1)) / 2 + 80;
+        setPan({
+          x: Math.max(-maxPanX, Math.min(maxPanX, pinchStartRef.current.panX + dx)),
+          y: Math.max(-maxPanY, Math.min(maxPanY, pinchStartRef.current.panY + dy)),
+        });
+      }
       return;
     }
 
@@ -153,7 +185,17 @@ export const USAMap: React.FC<USAMapProps> = ({
     if (activePointersRef.current.size < 2) {
       pinchStartRef.current = null;
     }
-    if (activePointersRef.current.size === 0) {
+    if (activePointersRef.current.size === 1) {
+      // Smoothly transition remaining finger into 1-finger pan
+      const remaining = Array.from(activePointersRef.current.values())[0];
+      setIsDragging(true);
+      dragStartRef.current = {
+        x: remaining.x,
+        y: remaining.y,
+        panX: pan.x,
+        panY: pan.y,
+      };
+    } else if (activePointersRef.current.size === 0) {
       setIsDragging(false);
       dragStartRef.current = null;
     }
@@ -178,7 +220,7 @@ export const USAMap: React.FC<USAMapProps> = ({
         <button
           onClick={handleZoomIn}
           className="p-1.5 rounded hover:bg-slate-800 text-slate-200 transition cursor-pointer"
-          title="放大 Zoom In"
+          title={lang === 'en' ? 'Zoom In' : '放大'}
           aria-label="Zoom In"
         >
           <ZoomIn className="w-4 h-4" />
@@ -186,7 +228,7 @@ export const USAMap: React.FC<USAMapProps> = ({
         <button
           onClick={handleZoomOut}
           className="p-1.5 rounded hover:bg-slate-800 text-slate-200 transition cursor-pointer"
-          title="縮小 Zoom Out"
+          title={lang === 'en' ? 'Zoom Out' : '縮小'}
           aria-label="Zoom Out"
         >
           <ZoomOut className="w-4 h-4" />
@@ -194,7 +236,7 @@ export const USAMap: React.FC<USAMapProps> = ({
         <button
           onClick={handleReset}
           className="p-1.5 rounded hover:bg-slate-800 text-slate-200 transition cursor-pointer"
-          title="重設視角 Reset View"
+          title={lang === 'en' ? 'Reset View' : '重設視角'}
           aria-label="Reset View"
         >
           <RotateCcw className="w-4 h-4" />
@@ -207,17 +249,17 @@ export const USAMap: React.FC<USAMapProps> = ({
                 ? 'bg-amber-500 text-slate-950 hover:bg-amber-400'
                 : 'bg-slate-800 text-slate-100 hover:bg-slate-700'
             }`}
-            title={isFullMap ? '展開出牌面板 Show Panel' : '全螢幕地圖 Fullscreen Map'}
+            title={isFullMap ? 'Show Panel' : 'Fullscreen Map'}
           >
             {isFullMap ? (
               <>
                 <Minimize2 className="w-3.5 h-3.5" />
-                <span>展開出牌</span>
+                <span>{lang === 'en' ? 'Show Panel' : '展開出牌'}</span>
               </>
             ) : (
               <>
                 <Maximize2 className="w-3.5 h-3.5" />
-                <span className="hidden sm:inline">全幕地圖</span>
+                <span className="hidden sm:inline">{lang === 'en' ? 'Full Map' : '全幕地圖'}</span>
               </>
             )}
           </button>
@@ -228,13 +270,15 @@ export const USAMap: React.FC<USAMapProps> = ({
       <div className="absolute bottom-2.5 left-2.5 z-20 hidden xl:flex items-center gap-3 bg-slate-900/90 backdrop-blur border border-slate-700/80 rounded-lg px-3 py-1.5 text-xs text-slate-300 shadow-lg">
         <span className="flex items-center gap-1.5">
           <span className="inline-block w-3 h-3 rounded-full bg-red-600 border border-red-200" />
-          轉車樞紐站 (19)
+          {lang === 'en' ? 'Interchange (19)' : '轉車樞紐站 (19)'}
         </span>
         <span className="flex items-center gap-1.5">
           <span className="inline-block w-2.5 h-2.5 rounded-full bg-slate-400 border border-slate-200" />
-          一般車站 (16)
+          {lang === 'en' ? 'Station (16)' : '一般車站 (16)'}
         </span>
-        <span className="text-slate-400">雙指縮放 • 拖曳移動 • 點擊路線</span>
+        <span className="text-slate-400">
+          {lang === 'en' ? 'Pinch to zoom • Drag to pan' : '雙指縮放拖曳 • 點擊路線'}
+        </span>
       </div>
 
       {/* Station Tooltip */}
@@ -423,7 +467,8 @@ export const USAMap: React.FC<USAMapProps> = ({
           {/* Cities */}
           {CITIES.map((city) => {
             const isHighlighted = highlightSet.has(city.id);
-            const label = city.shortName ?? city.name;
+            const enName = city.name.split(' ').slice(1).join(' ') || city.name;
+            const label = lang === 'en' ? enName : (city.shortName ?? city.name);
 
             return (
               <g
