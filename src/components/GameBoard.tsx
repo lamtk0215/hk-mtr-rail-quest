@@ -510,7 +510,7 @@ export const GameBoard: React.FC<GameBoardProps> = ({
                               isPicked ? null : { type: 'faceUp', index: idx, card }
                             )
                           }
-                          className={`py-2.5 px-1.5 rounded-xl border-2 font-bold text-[11px] shadow transition flex flex-col items-center justify-center gap-0.5 ${
+                          className={`h-11 px-1.5 rounded-xl border-2 font-bold text-[11px] shadow transition flex flex-col items-center justify-center leading-tight ${
                             style.bg
                           } ${style.border} ${style.text} ${
                             isPicked
@@ -543,16 +543,13 @@ export const GameBoard: React.FC<GameBoardProps> = ({
                         )
                       }
                       disabled={!isMyTurn || (game.trainDeck.length === 0 && game.trainDiscard.length === 0)}
-                      className={`py-2.5 px-1.5 rounded-xl border-2 border-dashed bg-slate-950 text-slate-200 font-bold text-[11px] transition flex flex-col items-center justify-center cursor-pointer ${
+                      className={`h-11 px-1.5 rounded-xl border-2 border-dashed bg-slate-950 text-slate-200 font-bold text-[11px] transition flex items-center justify-center cursor-pointer ${
                         pendingDrawChoice?.type === 'deck'
                           ? 'border-amber-400 ring-2 ring-amber-300'
                           : 'border-slate-600 hover:border-amber-400'
                       }`}
                     >
-                      <span>{lang === 'en' ? 'Deck' : '牌庫'}</span>
-                      <span className="text-[9px] text-slate-400">
-                        {lang === 'en' ? 'Mystery' : '盲抽'}
-                      </span>
+                      <span>{lang === 'en' ? 'Deck' : '抽牌庫'}</span>
                     </button>
                   </div>
 

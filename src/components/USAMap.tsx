@@ -144,6 +144,11 @@ export const USAMap: React.FC<USAMapProps> = ({
       activePointersRef.current.set(e.pointerId, { x: e.clientX, y: e.clientY });
     }
 
+    const rect = e.currentTarget.getBoundingClientRect();
+    const scaleX = MAP_WIDTH / Math.max(rect.width, 1);
+    const scaleY = MAP_HEIGHT / Math.max(rect.height, 1);
+    const svgScale = Math.max(scaleX, scaleY);
+
     // Two-finger pinch zoom + simultaneous pan
     if (activePointersRef.current.size === 2 && pinchStartRef.current) {
       const pts = Array.from(activePointersRef.current.values());
@@ -157,10 +162,10 @@ export const USAMap: React.FC<USAMapProps> = ({
       if (nextZoom === 1) {
         setPan({ x: 0, y: 0 });
       } else {
-        const dx = midX - pinchStartRef.current.midX;
-        const dy = midY - pinchStartRef.current.midY;
-        const maxPanX = (MAP_WIDTH * (nextZoom - 1)) / 2 + 120;
-        const maxPanY = (MAP_HEIGHT * (nextZoom - 1)) / 2 + 80;
+        const dx = (midX - pinchStartRef.current.midX) * svgScale;
+        const dy = (midY - pinchStartRef.current.midY) * svgScale;
+        const maxPanX = (MAP_WIDTH * (nextZoom - 1)) / 2 + 220;
+        const maxPanY = (MAP_HEIGHT * (nextZoom - 1)) / 2 + 160;
         setPan({
           x: Math.max(-maxPanX, Math.min(maxPanX, pinchStartRef.current.panX + dx)),
           y: Math.max(-maxPanY, Math.min(maxPanY, pinchStartRef.current.panY + dy)),
@@ -170,10 +175,10 @@ export const USAMap: React.FC<USAMapProps> = ({
     }
 
     if (!isDragging || !dragStartRef.current) return;
-    const dx = e.clientX - dragStartRef.current.x;
-    const dy = e.clientY - dragStartRef.current.y;
-    const maxPanX = (MAP_WIDTH * (zoom - 1)) / 2 + 120;
-    const maxPanY = (MAP_HEIGHT * (zoom - 1)) / 2 + 80;
+    const dx = (e.clientX - dragStartRef.current.x) * svgScale;
+    const dy = (e.clientY - dragStartRef.current.y) * svgScale;
+    const maxPanX = (MAP_WIDTH * (zoom - 1)) / 2 + 220;
+    const maxPanY = (MAP_HEIGHT * (zoom - 1)) / 2 + 160;
     setPan({
       x: Math.max(-maxPanX, Math.min(maxPanX, dragStartRef.current.panX + dx)),
       y: Math.max(-maxPanY, Math.min(maxPanY, dragStartRef.current.panY + dy)),
