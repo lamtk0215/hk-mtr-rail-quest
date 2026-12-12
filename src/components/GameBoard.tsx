@@ -87,11 +87,13 @@ export const GameBoard: React.FC<GameBoardProps> = ({
   >(null);
 
   const activePlayer = game.players[game.currentPlayerIndex];
-  const isMyTurn = !localPlayerId || activePlayer.id === localPlayerId;
+  const isBotTurn = Boolean(activePlayer.isBot);
+  const isMyTurn = !isBotTurn && (!localPlayerId || activePlayer.id === localPlayerId);
   // In online mode, always display THIS player's own private hand & missions
   const currentPlayer =
     (localPlayerId ? game.players.find((p) => p.id === localPlayerId) : undefined) ??
     activePlayer;
+  const isViewingBot = Boolean(currentPlayer.isBot);
   const getCityDisplayName = (id: string) => getCityLabel(id, lang);
   const canStartAction = isMyTurn && game.turnState === 'choosing';
   const isDrawingSecond = isMyTurn && game.turnState === 'drawing_second';
@@ -177,7 +179,11 @@ export const GameBoard: React.FC<GameBoardProps> = ({
                   #{roomCode}
                 </span>
               )}
-              {!isMyTurn && (
+              {isBotTurn ? (
+                <span className="text-[10px] px-2 py-0.5 rounded-full bg-[#9B5DE5]/25 text-[#E0AAFF] border border-[#9B5DE5]/60 font-bold animate-pulse">
+                  🤖 {lang === 'en' ? `${activePlayer.name} thinking...` : `${activePlayer.name} 思考中...`}
+                </span>
+              ) : !isMyTurn && (
                 <span className="text-[10px] px-2 py-0.5 rounded-full bg-amber-500/20 text-amber-300 border border-amber-500/40 font-bold">
                   {lang === 'en' ? 'Waiting...' : '等待對手...'}
                 </span>
@@ -264,7 +270,13 @@ export const GameBoard: React.FC<GameBoardProps> = ({
           <span className="text-[11px] font-bold text-slate-300 shrink-0 flex items-center gap-1">
             🃏 {lang === 'en' ? `Hand (${currentPlayer.hand.length}):` : `手牌 (${currentPlayer.hand.length}):`}
           </span>
-          {currentPlayer.hand.length === 0 ? (
+          {isViewingBot ? (
+            <span className="text-[11px] font-semibold text-[#E0AAFF] flex items-center gap-1.5">
+              🔒 {lang === 'en'
+                ? `${currentPlayer.name} holds ${currentPlayer.hand.length} hidden cards`
+                : `${currentPlayer.name} 持有 ${currentPlayer.hand.length} 張手牌（已加密隱藏）`}
+            </span>
+          ) : currentPlayer.hand.length === 0 ? (
             <span className="text-[11px] text-slate-500">
               {lang === 'en' ? 'No cards' : '暫無車票卡'}
             </span>
@@ -675,15 +687,22 @@ export const GameBoard: React.FC<GameBoardProps> = ({
                     }`}
                   >
                     <Sparkles className="w-4 h-4 text-indigo-400 shrink-0" />
-                    {lang === 'en' ? 'Event Card' : '地鐵事件卡'}
+                    {lang === 'en' ? 'Event Card' : '列車事件卡'}
                   </button>
                 </div>
 
-                {/* Current Player Hand */}
+                {/* Current Player Hand (Hidden when viewing CPU turn) */}
                 <div>
                   <h3 className="text-xs font-bold uppercase tracking-wider text-slate-400 mb-2">
-                    {currentPlayer.name}&apos;s Hand ({currentPlayer.hand.length} cards)
+                    {isViewingBot
+                      ? (lang === "en" ? `${currentPlayer.name} (Encrypted Hand)` : `${currentPlayer.name} 手牌（已隱藏）`)
+                      : (lang === "en" ? `${currentPlayer.name}'s Hand (${currentPlayer.hand.length} cards)` : `${currentPlayer.name} 的手牌（${currentPlayer.hand.length} 張）`)}
                   </h3>
+                  {isViewingBot ? (
+                    <div className="p-3 rounded-xl bg-[#0B1325] border border-[#9B5DE5]/40 text-center text-xs text-[#E0AAFF] font-semibold">
+                      🔒 {lang === "en" ? `${currentPlayer.name} holds ${currentPlayer.hand.length} cards` : `${currentPlayer.name} 持有 ${currentPlayer.hand.length} 張手牌（思考中...）`}
+                    </div>
+                  ) : (
                   <div className="grid grid-cols-4 gap-1.5">
                     {HAND_ORDER.map((color) => {
                       const count = handCounts[color];
@@ -707,6 +726,7 @@ export const GameBoard: React.FC<GameBoardProps> = ({
                       );
                     })}
                   </div>
+                  )}
                 </div>
               </>
             )}

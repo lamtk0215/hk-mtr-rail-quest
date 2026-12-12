@@ -470,7 +470,7 @@ export const USAMap: React.FC<USAMapProps> = ({
             letterSpacing="3"
             opacity="0.7"
           >
-            {isEn ? 'METRO RUSH • HONG KONG NETWORK' : 'METRO RUSH • 香港地鐵網絡'}
+            {isEn ? 'METRO RUSH • HONG KONG NETWORK' : 'METRO RUSH • 全港鐵路網絡'}
           </text>
 
           {/* Layer 1: Railway Routes (Muted official METRO colors so player markers dominate) */}

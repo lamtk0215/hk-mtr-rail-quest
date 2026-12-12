@@ -23,6 +23,10 @@ export function loadCurrentGame(): GameState | null {
     if (!parsed || !Array.isArray(parsed.players) || parsed.isFinished) {
       return null;
     }
+    parsed.players = parsed.players.map((p) => ({
+      ...p,
+      isBot: Boolean(p.isBot || /^(🤖\s*)?(電腦|CPU)\b/i.test(p.name.trim())),
+    }));
     return parsed;
   } catch {
     return null;

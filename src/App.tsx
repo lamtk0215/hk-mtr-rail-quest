@@ -251,10 +251,15 @@ export default function App() {
   };
 
   // Automatic CPU / AI turn runner (runs locally, or on Host in Online mode)
+  const activePlayerForBot = game?.players[game.currentPlayerIndex];
+  const activeIsBot = Boolean(activePlayerForBot?.isBot);
+  const botTriggerKey = game
+    ? `${game.id}-${game.turnNumber}-${game.currentPlayerIndex}-${game.turnState}-${game.players[game.currentPlayerIndex]?.hand.length}`
+    : '';
+
   useEffect(() => {
     if (screen !== 'game' || !game || game.isFinished) return;
-    const active = game.players[game.currentPlayerIndex];
-    if (!active?.isBot) return;
+    if (!activeIsBot) return;
     if (isOnline && !isHost) return;
 
     const timer = setTimeout(() => {
@@ -269,10 +274,10 @@ export default function App() {
         mpRef.current?.broadcastGameState(next, peerMapRef.current);
       }
       finalizeIfFinished(current, next);
-    }, 750);
+    }, 850);
 
     return () => clearTimeout(timer);
-  }, [screen, game, isOnline, isHost, applyActionToState, finalizeIfFinished]);
+  }, [screen, botTriggerKey, activeIsBot, game?.isFinished, isOnline, isHost, applyActionToState, finalizeIfFinished]);
 
   const handleLeaveOnline = () => {
     mpRef.current?.destroy();
