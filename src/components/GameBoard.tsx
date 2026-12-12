@@ -123,7 +123,6 @@ export const GameBoard: React.FC<GameBoardProps> = ({
 
   const handleSelectRoute = (route: Route) => {
     setSelectedRoute(route);
-    setIsDrawerCollapsed(false);
     const valid = getValidColorsForRoute(currentPlayer, route);
     setChosenPayColor(valid[0]);
   };
@@ -226,8 +225,27 @@ export const GameBoard: React.FC<GameBoardProps> = ({
               })}
           </div>
 
-          {/* Utility Buttons + Language Toggle */}
+          {/* Utility Buttons + Landscape Drawer Toggle + Language Toggle */}
           <div className="flex items-center gap-1">
+            {!isFullMap && (
+              <button
+                type="button"
+                onClick={() => setIsDrawerCollapsed((v) => !v)}
+                className={`hidden landscape:inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg text-xs font-extrabold cursor-pointer transition ${
+                  isDrawerCollapsed
+                    ? 'bg-[#00F5D4] text-[#070B14] hover:bg-teal-300 shadow-[0_0_12px_rgba(0,245,212,0.4)]'
+                    : 'bg-[#263449] text-[#00F5D4] hover:bg-slate-700 border border-[#00F5D4]/40'
+                }`}
+              >
+                {isDrawerCollapsed
+                  ? lang === 'en'
+                    ? `◀ Cards (${currentPlayer.hand.length})`
+                    : `◀ 展開卡片 (${currentPlayer.hand.length})`
+                  : lang === 'en'
+                  ? '▶ Hide'
+                  : '▶ 收埋'}
+              </button>
+            )}
             <button
               onClick={onToggleLang}
               className="px-2 py-1.5 rounded-lg bg-[#263449] hover:bg-slate-700 text-[#14B8A6] text-xs font-bold cursor-pointer"
@@ -501,28 +519,69 @@ export const GameBoard: React.FC<GameBoardProps> = ({
           )}
         </div>
 
+        {/* Landscape Floating Bottom Route Claim Pill when Drawer is Collapsed (never opens the right drawer!) */}
+        {selectedRoute && isDrawerCollapsed && (
+          <div className="hidden landscape:flex items-center gap-3 fixed bottom-3 left-1/2 -translate-x-1/2 z-40 px-4 py-2 rounded-2xl bg-[#0B1325]/95 backdrop-blur-md border border-[#00F5D4]/50 shadow-2xl text-xs max-w-[92vw]">
+            <span className="font-bold text-white whitespace-nowrap">
+              {getCityDisplayName(selectedRoute.from)} ↔ {getCityDisplayName(selectedRoute.to)}
+            </span>
+            <span className="text-slate-300 whitespace-nowrap">
+              {selectedRoute.color === 'gray'
+                ? lang === 'en' ? 'Any Color' : '任意顏色'
+                : getCardLabel(selectedRoute.color, lang)}{' '}
+              ×{getRouteEffectiveCost(selectedRoute, currentPlayer)}
+            </span>
+            {selectedRouteClaimable && selectedRouteValidColors.length > 1 && (
+              <div className="flex items-center gap-1">
+                {selectedRouteValidColors.map((col) => (
+                  <button
+                    key={`pill-${col}`}
+                    onClick={() => setChosenPayColor(col)}
+                    className={`px-2 py-0.5 rounded text-[11px] font-bold border cursor-pointer ${
+                      TRAIN_CARD_STYLES[col].bg
+                    } ${TRAIN_CARD_STYLES[col].text} ${
+                      chosenPayColor === col ? 'ring-2 ring-amber-300 border-white' : 'opacity-70 border-transparent'
+                    }`}
+                  >
+                    {getCardLabel(col, lang)}
+                  </button>
+                ))}
+              </div>
+            )}
+            {selectedRouteClaimable ? (
+              <button
+                onClick={handleConfirmClaim}
+                className="px-3.5 py-1.5 rounded-xl bg-[#00F5D4] hover:bg-teal-300 text-[#070B14] font-extrabold text-xs whitespace-nowrap cursor-pointer"
+              >
+                {lang === 'en' ? '✓ Claim' : '✓ 確認佔領'}
+              </button>
+            ) : (
+              !game.claimedRoutes[selectedRoute.id] && (
+                <span className="text-rose-400 font-semibold whitespace-nowrap">
+                  {!isMyTurn
+                    ? lang === 'en' ? 'Wait' : '等待回合'
+                    : !canStartAction
+                    ? lang === 'en' ? 'Finish draw' : '先完成抽卡'
+                    : lang === 'en' ? 'Need cards' : '車票不足'}
+                </span>
+              )
+            )}
+            <button
+              onClick={() => setSelectedRoute(null)}
+              className="px-2 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-300 text-xs cursor-pointer"
+            >
+              ×
+            </button>
+          </div>
+        )}
+
         {/* Right / Bottom Control Panel (Collapsible Floating Drawer in Landscape!) */}
         {!isFullMap && (
         <div
-          className={`flex-1 min-h-0 min-w-0 bg-slate-900 border border-slate-800 rounded-xl flex flex-col overflow-visible landscape:overflow-visible landscape:absolute landscape:top-0 landscape:right-0 landscape:bottom-0 landscape:z-30 landscape:w-[min(340px,42vw)] landscape:bg-[#0B1325]/92 landscape:backdrop-blur-md landscape:border-y-0 landscape:border-r-0 landscape:border-l landscape:border-slate-700/80 landscape:rounded-none landscape:shadow-2xl landscape:transition-transform landscape:duration-300 landscape:pr-[env(safe-area-inset-right)] landscape:pb-[env(safe-area-inset-bottom)] ${
+          className={`flex-1 min-h-0 min-w-0 bg-slate-900 border border-slate-800 rounded-xl flex flex-col overflow-hidden landscape:absolute landscape:top-0 landscape:right-0 landscape:bottom-0 landscape:z-30 landscape:w-[min(340px,42vw)] landscape:bg-[#0B1325]/92 landscape:backdrop-blur-md landscape:border-y-0 landscape:border-r-0 landscape:border-l landscape:border-slate-700/80 landscape:rounded-none landscape:shadow-2xl landscape:transition-transform landscape:duration-300 landscape:pr-[env(safe-area-inset-right)] landscape:pb-[env(safe-area-inset-bottom)] ${
             isDrawerCollapsed ? 'landscape:translate-x-full' : 'landscape:translate-x-0'
           }`}
         >
-          {/* Landscape Left-Edge Floating Toggle Handle */}
-          <button
-            type="button"
-            onClick={() => setIsDrawerCollapsed((v) => !v)}
-            className="hidden landscape:flex items-center gap-1 absolute top-1/2 -translate-y-1/2 -left-[1px] -translate-x-full px-2.5 py-3 rounded-l-xl bg-[#0B1325]/95 border border-r-0 border-[#00F5D4]/60 text-[#00F5D4] hover:bg-[#1E293B] text-xs font-extrabold shadow-xl cursor-pointer whitespace-nowrap transition"
-            title={isDrawerCollapsed ? '展開卡片' : '收埋面板'}
-          >
-            {isDrawerCollapsed
-              ? lang === 'en'
-                ? `◀ Cards (${currentPlayer.hand.length})`
-                : `◀ 展開卡片 (${currentPlayer.hand.length})`
-              : lang === 'en'
-              ? '▶ Hide'
-              : '▶ 收埋'}
-          </button>
 
           {/* Landscape Multi-Row Wrapped Hand (Pinned at top of Right Drawer, never clipped!) */}
           <div className="hidden landscape:block shrink-0 px-3 py-2 border-b border-slate-700/80 bg-[#101827]/70">
