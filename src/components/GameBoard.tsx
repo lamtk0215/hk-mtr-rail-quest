@@ -335,7 +335,7 @@ export const GameBoard: React.FC<GameBoardProps> = ({
                     </div>
                     <div className="mt-1.5 flex items-center justify-between text-[10px] text-[#94A3B8]">
                       <span className="truncate">
-                        📍 {getCityDisplayName(p.currentStationId ?? 'central')}
+                        📍 {p.currentStationId ? getCityDisplayName(p.currentStationId) : (lang === 'en' ? 'Ready' : '未出發')}
                       </span>
                       <span className="flex items-center gap-0.5 shrink-0">
                         <Train className="w-3 h-3" /> {p.trainsRemaining}

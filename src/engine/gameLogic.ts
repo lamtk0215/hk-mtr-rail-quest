@@ -132,7 +132,6 @@ export function createNewGame(playersInput: PlayerSetupInput[]): GameState {
       colorHex: colorObj.hex,
       shape: shapes[idx % shapes.length],
       isBot: Boolean(p.isBot),
-      currentStationId: 'central',
       trainsRemaining: STARTING_TRAINS,
       hand: handRes.drawn,
       missions,

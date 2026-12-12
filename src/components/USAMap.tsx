@@ -94,11 +94,12 @@ export const USAMap: React.FC<USAMapProps> = ({
       .map((p) => p.id);
   }, [players]);
 
-  // Group players by their current station for radial collision avoidance
+  // Group players by their current station (only after they claim their first route)
   const playersByStation = useMemo(() => {
     const map: Record<string, Player[]> = {};
     for (const p of players) {
-      const sid = p.currentStationId && CITY_MAP[p.currentStationId] ? p.currentStationId : 'central';
+      if (!p.currentStationId || !CITY_MAP[p.currentStationId]) continue;
+      const sid = p.currentStationId;
       if (!map[sid]) map[sid] = [];
       map[sid].push(p);
     }
