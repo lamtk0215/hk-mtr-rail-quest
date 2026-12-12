@@ -578,7 +578,7 @@ export const GameBoard: React.FC<GameBoardProps> = ({
         {/* Right / Bottom Control Panel (Collapsible Floating Drawer in Landscape!) */}
         {!isFullMap && (
         <div
-          className={`flex-1 min-h-0 min-w-0 bg-slate-900 border border-slate-800 rounded-xl flex flex-col overflow-hidden landscape:absolute landscape:top-0 landscape:right-0 landscape:bottom-0 landscape:z-30 landscape:w-[min(340px,42vw)] landscape:bg-[#0B1325]/92 landscape:backdrop-blur-md landscape:border-y-0 landscape:border-r-0 landscape:border-l landscape:border-slate-700/80 landscape:rounded-none landscape:shadow-2xl landscape:transition-transform landscape:duration-300 landscape:pr-[env(safe-area-inset-right)] landscape:pb-[env(safe-area-inset-bottom)] ${
+          className={`flex-1 min-h-0 min-w-0 bg-slate-900 border border-slate-800 rounded-xl flex flex-col overflow-hidden landscape:absolute landscape:top-0 landscape:right-0 landscape:bottom-0 landscape:z-30 landscape:w-[min(275px,34vw)] landscape:bg-[#0B1325]/92 landscape:backdrop-blur-md landscape:border-y-0 landscape:border-r-0 landscape:border-l landscape:border-slate-700/80 landscape:rounded-none landscape:shadow-2xl landscape:transition-transform landscape:duration-300 landscape:pb-[env(safe-area-inset-bottom)] ${
             isDrawerCollapsed ? 'landscape:translate-x-full' : 'landscape:translate-x-0'
           }`}
         >
