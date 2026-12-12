@@ -333,10 +333,14 @@ export const GameBoard: React.FC<GameBoardProps> = ({
                     {getCityDisplayName(selectedRoute.to)}
                   </span>
                   <span className="text-xs px-2 py-0.5 rounded bg-slate-800 text-slate-200 font-semibold">
-                    Length {selectedRoute.length} ({ROUTE_POINTS_BY_LENGTH[selectedRoute.length]} pts)
+                    {lang === 'en'
+                      ? `Length ${selectedRoute.length} (${ROUTE_POINTS_BY_LENGTH[selectedRoute.length]} pts)`
+                      : `長度 ${selectedRoute.length}（+${ROUTE_POINTS_BY_LENGTH[selectedRoute.length]} 分）`}
                   </span>
-                  <span className="text-xs px-2 py-0.5 rounded bg-slate-800 text-slate-300 capitalize">
-                    {selectedRoute.color === 'gray' ? 'Any Color' : selectedRoute.color}
+                  <span className="text-xs px-2 py-0.5 rounded bg-slate-800 text-slate-300">
+                    {selectedRoute.color === 'gray'
+                      ? lang === 'en' ? 'Any Color' : '任意顏色'
+                      : getCardLabel(selectedRoute.color, lang)}
                   </span>
                   {(CITY_MAP[selectedRoute.from]?.isNBA ||
                     CITY_MAP[selectedRoute.to]?.isNBA) && (
@@ -344,23 +348,24 @@ export const GameBoard: React.FC<GameBoardProps> = ({
                       🚇 +
                       {(CITY_MAP[selectedRoute.from]?.isNBA ? 1 : 0) +
                         (CITY_MAP[selectedRoute.to]?.isNBA ? 1 : 0)}{' '}
-                      轉車站獎
+                      {lang === 'en' ? 'Interchange Bonus' : '轉車站獎'}
                     </span>
                   )}
                 </div>
 
                 {game.claimedRoutes[selectedRoute.id] ? (
                   <div className="text-xs text-slate-400 mt-1">
-                    Already claimed by{' '}
+                    {lang === 'en' ? 'Already claimed by ' : '已被佔領：'}
                     <strong className="text-white">
                       {game.players.find((p) => p.id === game.claimedRoutes[selectedRoute.id])
-                        ?.name ?? 'Player'}
+                        ?.name ?? (lang === 'en' ? 'Player' : '玩家')}
                     </strong>
                   </div>
                 ) : (
                   <div className="text-xs text-slate-400 mt-1">
-                    Cost: {getRouteEffectiveCost(selectedRoute, currentPlayer)} cards •{' '}
-                    {selectedRoute.length} train pieces
+                    {lang === 'en'
+                      ? `Cost: ${getRouteEffectiveCost(selectedRoute, currentPlayer)} cards • ${selectedRoute.length} train pieces`
+                      : `需要：${getRouteEffectiveCost(selectedRoute, currentPlayer)} 張車票 • ${selectedRoute.length} 列列車`}
                   </div>
                 )}
               </div>
@@ -380,7 +385,7 @@ export const GameBoard: React.FC<GameBoardProps> = ({
                             : 'opacity-70 border-transparent'
                         }`}
                       >
-                        {TRAIN_CARD_STYLES[col].label}
+                        {getCardLabel(col, lang)}
                       </button>
                     ))}
                   </div>
@@ -391,16 +396,18 @@ export const GameBoard: React.FC<GameBoardProps> = ({
                     onClick={handleConfirmClaim}
                     className="px-4 py-2 rounded-xl bg-gradient-to-r from-orange-500 to-amber-500 hover:from-orange-400 hover:to-amber-400 text-slate-950 font-bold text-sm cursor-pointer"
                   >
-                    Claim Route
+                    {lang === 'en' ? '✓ Claim Route' : '✓ 確認佔領路線'}
                   </button>
                 ) : (
                   !game.claimedRoutes[selectedRoute.id] && (
                     <span className="text-xs text-rose-400 font-medium">
-                      {!canStartAction
-                        ? 'Finish drawing cards first'
+                      {!isMyTurn
+                        ? lang === 'en' ? 'Waiting for your turn' : '等待你的回合'
+                        : !canStartAction
+                        ? lang === 'en' ? 'Finish drawing cards first' : '請先完成抽卡'
                         : currentPlayer.trainsRemaining < selectedRoute.length
-                        ? 'Not enough trains'
-                        : 'Need matching train cards'}
+                        ? lang === 'en' ? 'Not enough trains' : '列車數量不足'
+                        : lang === 'en' ? 'Need matching train cards' : '對應顏色車票不足'}
                     </span>
                   )
                 )}
@@ -409,7 +416,7 @@ export const GameBoard: React.FC<GameBoardProps> = ({
                   onClick={() => setSelectedRoute(null)}
                   className="px-3 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-xs text-slate-300 cursor-pointer"
                 >
-                  Close
+                  {lang === 'en' ? 'Close' : '關閉'}
                 </button>
               </div>
             </div>
