@@ -404,7 +404,7 @@ export default function App() {
       )}
 
       {showHowToPlay && (
-        <HowToPlayModal onClose={() => setShowHowToPlay(false)} />
+        <HowToPlayModal lang={lang} onClose={() => setShowHowToPlay(false)} />
       )}
 
       {showHistory && (

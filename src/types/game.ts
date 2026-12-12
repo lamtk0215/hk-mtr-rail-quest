@@ -33,6 +33,8 @@ export interface Route {
   color: RouteColor;
   /** Perpendicular curve offset in SVG units to keep routes clean and non-overlapping */
   curveOffset?: number;
+  /** Optional authentic line color override (e.g. pink Disneyland Resort Line) */
+  customHex?: string;
 }
 
 export interface DestinationMission {

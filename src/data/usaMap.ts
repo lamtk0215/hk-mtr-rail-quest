@@ -26,8 +26,9 @@ export const USA_OUTLINE_PATH = `
 export const CITIES: City[] = [
   // Lantau & Airport
   { id: 'airport', name: '機場 Airport', shortName: '機場', state: '大嶼山', x: 112, y: 468, isNBA: true, teams: ['機場快線 Airport Express'], labelDx: 0, labelDy: -18, labelAnchor: 'middle' },
-  { id: 'tung_chung', name: '東涌 Tung Chung', shortName: '東涌', state: '大嶼山', x: 162, y: 536, isNBA: false, labelDx: 0, labelDy: 20, labelAnchor: 'middle' },
-  { id: 'disneyland', name: '迪士尼 Disneyland', shortName: '迪士尼', state: '大嶼山', x: 274, y: 492, isNBA: false, labelDx: 0, labelDy: 20, labelAnchor: 'middle' },
+  { id: 'tung_chung', name: '東涌 Tung Chung', shortName: '東涌', state: '大嶼山', x: 158, y: 540, isNBA: false, labelDx: 0, labelDy: 20, labelAnchor: 'middle' },
+  { id: 'sunny_bay', name: '欣澳 Sunny Bay', shortName: '欣澳', state: '大嶼山', x: 248, y: 468, isNBA: true, teams: ['東涌線', '迪士尼線'], labelDx: 0, labelDy: -16, labelAnchor: 'middle' },
+  { id: 'disneyland', name: '迪士尼 Disneyland', shortName: '迪士尼', state: '大嶼山', x: 284, y: 534, isNBA: false, labelDx: 0, labelDy: 20, labelAnchor: 'middle' },
 
   // New Territories West
   { id: 'tuen_mun', name: '屯門 Tuen Mun', shortName: '屯門', state: '新界西', x: 204, y: 242, isNBA: false, labelDx: -14, labelDy: 4, labelAnchor: 'end' },
@@ -82,9 +83,10 @@ export const ROUTES: Route[] = [
   { id: 'ty-wk', from: 'tsing_yi', to: 'west_kowloon', length: 3, color: 'gray', curveOffset: 16 },
   { id: 'wk-cen-ae', from: 'west_kowloon', to: 'central', length: 2, color: 'gray', curveOffset: -10 },
 
-  // 東涌線 Tung Chung Line (Orange)
-  { id: 'tc-dis', from: 'tung_chung', to: 'disneyland', length: 2, color: 'orange' },
-  { id: 'dis-ty', from: 'disneyland', to: 'tsing_yi', length: 2, color: 'orange' },
+  // 東涌線 Tung Chung Line (Orange) & 迪士尼線 Disneyland Resort Line (Pink)
+  { id: 'tc-sb', from: 'tung_chung', to: 'sunny_bay', length: 2, color: 'orange' },
+  { id: 'sb-dis', from: 'sunny_bay', to: 'disneyland', length: 1, color: 'gray', customHex: '#F173AC' },
+  { id: 'sb-ty', from: 'sunny_bay', to: 'tsing_yi', length: 2, color: 'orange' },
   { id: 'ty-lk', from: 'tsing_yi', to: 'lai_king', length: 2, color: 'orange' },
   { id: 'lk-nc', from: 'lai_king', to: 'nam_cheong', length: 2, color: 'orange' },
   { id: 'nc-wk', from: 'nam_cheong', to: 'west_kowloon', length: 1, color: 'orange' },
@@ -154,7 +156,7 @@ export const PLAYER_COLORS: PlayerColorOption[] = [
   { id: 'crimson', name: '荃灣紅 Red', hex: '#E2231A', bgClass: 'bg-red-600', borderClass: 'border-red-400', textClass: 'text-red-400' },
   { id: 'cobalt', name: '港島藍 Blue', hex: '#0071CE', bgClass: 'bg-blue-600', borderClass: 'border-blue-400', textClass: 'text-blue-400' },
   { id: 'emerald', name: '觀塘綠 Green', hex: '#00AB4E', bgClass: 'bg-emerald-600', borderClass: 'border-emerald-400', textClass: 'text-emerald-400' },
-  { id: 'amber', name: '屯馬啡灰 Brown', hex: '#8D7466', bgClass: 'bg-[#8D7466]', borderClass: 'border-stone-400', textClass: 'text-stone-300' },
+  { id: 'amber', name: '屯馬灰 Gray', hex: '#8E959E', bgClass: 'bg-[#8E959E]', borderClass: 'border-slate-300', textClass: 'text-slate-300' },
   { id: 'violet', name: '將軍澳紫 Purple', hex: '#7D499D', bgClass: 'bg-purple-600', borderClass: 'border-purple-400', textClass: 'text-purple-400' },
 ];
 
@@ -165,7 +167,7 @@ export const TRAIN_CARD_STYLES: Record<
   red: { label: '荃灣紅 Red', hex: '#E2231A', bg: 'bg-[#E2231A]', border: 'border-red-300', text: 'text-white' },
   blue: { label: '港島藍 Blue', hex: '#0071CE', bg: 'bg-[#0071CE]', border: 'border-blue-300', text: 'text-white' },
   green: { label: '觀塘綠 Green', hex: '#00AB4E', bg: 'bg-[#00AB4E]', border: 'border-emerald-300', text: 'text-white' },
-  yellow: { label: '屯馬啡灰 Brown', hex: '#8D7466', bg: 'bg-[#8D7466]', border: 'border-stone-300', text: 'text-white' },
+  yellow: { label: '屯馬灰 Gray', hex: '#8E959E', bg: 'bg-[#8E959E]', border: 'border-slate-200', text: 'text-slate-950' },
   orange: { label: '東涌橙 Orange', hex: '#F7943E', bg: 'bg-[#F7943E]', border: 'border-orange-200', text: 'text-slate-950' },
   purple: { label: '將軍澳紫 Purple', hex: '#7D499D', bg: 'bg-[#7D499D]', border: 'border-purple-300', text: 'text-white' },
   white: { label: '東鐵淺藍 Sky', hex: '#53B7E8', bg: 'bg-[#53B7E8]', border: 'border-sky-200', text: 'text-slate-950' },
@@ -176,7 +178,7 @@ export const ROUTE_COLOR_HEX: Record<RouteColor, string> = {
   red: '#E2231A',     // 荃灣線 Tsuen Wan Line
   blue: '#0071CE',    // 港島線 Island Line
   green: '#00AB4E',   // 觀塘線 Kwun Tong Line
-  yellow: '#8D7466',  // 屯馬線 Tuen Ma Line (咖啡灰色)
+  yellow: '#8E959E',  // 屯馬線 Tuen Ma Line (全灰色)
   orange: '#F7943E',  // 東涌線 Tung Chung Line
   purple: '#7D499D',  // 將軍澳線 Tseung Kwan O Line
   white: '#53B7E8',   // 東鐵線 East Rail Line
