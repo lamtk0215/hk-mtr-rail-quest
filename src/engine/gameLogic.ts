@@ -112,7 +112,15 @@ export interface PlayerSetupInput {
 export function createNewGame(playersInput: PlayerSetupInput[]): GameState {
   let trainDeck = createTrainDeck();
   const trainDiscard: TrainColor[] = [];
-  const missionDeck = shuffle([...DESTINATION_MISSIONS]);
+  const shortMissions = shuffle(DESTINATION_MISSIONS.filter((m) => m.points <= 7));
+  const mediumMissions = shuffle(DESTINATION_MISSIONS.filter((m) => m.points > 7 && m.points <= 12));
+  const longMissions = shuffle(DESTINATION_MISSIONS.filter((m) => m.points > 12));
+  const missionDeck =
+    playersInput.length >= 4
+      ? [...shortMissions, ...mediumMissions]
+      : playersInput.length === 3
+      ? [...shortMissions, ...mediumMissions, ...longMissions]
+      : shuffle([...DESTINATION_MISSIONS]);
   const eventDeck = createEventDeck();
 
   const players: Player[] = playersInput.map((p, idx) => {
@@ -519,14 +527,28 @@ export function claimRoute(
     `claimed ${fromCity?.shortName ?? fromCity?.name} – ${toCity?.shortName ?? toCity?.name} (+${basePoints} pts${nbaBonus > 0 ? `, +${nbaBonus} 轉車站` : ''}).`
   );
 
-  return advanceTurn({
+  const newClaimedRoutes = { ...state.claimedRoutes, [route.id]: player.id };
+  const allRoutesClaimed = Object.keys(newClaimedRoutes).length >= ROUTES.length;
+
+  const nextState: GameState = {
     ...state,
     players,
     trainDiscard: [...state.trainDiscard, ...spent],
-    claimedRoutes: { ...state.claimedRoutes, [route.id]: player.id },
-    lastEventBanner: bannerParts.length > 0 ? bannerParts.join(' • ') : null,
+    claimedRoutes: newClaimedRoutes,
+    lastEventBanner: allRoutesClaimed
+      ? '所有路線已被佔領，遊戲結束！'
+      : bannerParts.length > 0
+      ? bannerParts.join(' • ')
+      : null,
+    isFinished: allRoutesClaimed ? true : state.isFinished,
     logs,
-  });
+  };
+
+  if (allRoutesClaimed) {
+    return nextState;
+  }
+
+  return advanceTurn(nextState);
 }
 
 export function startDrawMissions(state: GameState): GameState {

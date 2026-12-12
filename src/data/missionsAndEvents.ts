@@ -1,8 +1,8 @@
 import { DestinationMission, NbaRoadTrip, EventCard } from '../types/game';
 
 export const DESTINATION_MISSIONS: DestinationMission[] = [
-  // Short / Regional (5-8 pts)
-  { id: 'm-cen-mk', from: 'central', to: 'mong_kok', points: 6 },
+  // Short / Regional (4-7 pts — ideal for 3-5 players)
+  { id: 'm-cen-mk', from: 'central', to: 'mong_kok', points: 5 },
   { id: 'm-adm-cw', from: 'admiralty', to: 'chai_wan', points: 6 },
   { id: 'm-tst-kt', from: 'tsim_sha_tsui', to: 'kowloon_tong', points: 6 },
   { id: 'm-mf-dh', from: 'mei_foo', to: 'diamond_hill', points: 7 },
@@ -10,8 +10,28 @@ export const DESTINATION_MISSIONS: DestinationMission[] = [
   { id: 'm-ty-cen', from: 'tsing_yi', to: 'central', points: 7 },
   { id: 'm-ktown-cwb', from: 'kennedy_town', to: 'causeway_bay', points: 5 },
   { id: 'm-hh-st', from: 'hung_hom', to: 'sha_tin', points: 7 },
+  { id: 'm-tw-pe', from: 'tsuen_wan', to: 'prince_edward', points: 5 },
+  { id: 'm-lk-tst', from: 'lai_king', to: 'tsim_sha_tsui', points: 6 },
+  { id: 'm-nc-hh', from: 'nam_cheong', to: 'hung_hom', points: 5 },
+  { id: 'm-pe-kwun', from: 'prince_edward', to: 'kwun_tong', points: 6 },
+  { id: 'm-kt-yt', from: 'kowloon_tong', to: 'yau_tong', points: 6 },
+  { id: 'm-dh-pl', from: 'diamond_hill', to: 'po_lam', points: 7 },
+  { id: 'm-kwun-lp', from: 'kwun_tong', to: 'lohas_park', points: 6 },
+  { id: 'm-cwb-yt', from: 'causeway_bay', to: 'yau_tong', points: 6 },
+  { id: 'm-cen-op', from: 'central', to: 'ocean_park', points: 5 },
+  { id: 'm-qb-op', from: 'quarry_bay', to: 'ocean_park', points: 6 },
+  { id: 'm-st-dh', from: 'sha_tin', to: 'diamond_hill', points: 5 },
+  { id: 'm-tp-twai', from: 'tai_po', to: 'tai_wai', points: 5 },
+  { id: 'm-ss-st', from: 'sheung_shui', to: 'sha_tin', points: 6 },
+  { id: 'm-twai-wks', from: 'tai_wai', to: 'wu_kai_sha', points: 5 },
+  { id: 'm-tc-ty', from: 'tung_chung', to: 'tsing_yi', points: 6 },
+  { id: 'm-sb-nc', from: 'sunny_bay', to: 'nam_cheong', points: 6 },
+  { id: 'm-dis-lk', from: 'disneyland', to: 'lai_king', points: 6 },
+  { id: 'm-wk-mk', from: 'west_kowloon', to: 'mong_kok', points: 5 },
+  { id: 'm-tm-mf', from: 'tuen_mun', to: 'mei_foo', points: 7 },
+  { id: 'm-yl-nc', from: 'yuen_long', to: 'nam_cheong', points: 7 },
 
-  // Medium (9-13 pts)
+  // Medium (8-12 pts)
   { id: 'm-air-cen', from: 'airport', to: 'central', points: 10 },
   { id: 'm-tw-cw', from: 'tsuen_wan', to: 'chai_wan', points: 11 },
   { id: 'm-dis-mk', from: 'disneyland', to: 'mong_kok', points: 10 },
@@ -22,6 +42,10 @@ export const DESTINATION_MISSIONS: DestinationMission[] = [
   { id: 'm-pl-mf', from: 'po_lam', to: 'mei_foo', points: 11 },
   { id: 'm-yl-kt', from: 'yuen_long', to: 'kowloon_tong', points: 11 },
   { id: 'm-lp-hh', from: 'lohas_park', to: 'hung_hom', points: 10 },
+  { id: 'm-tp-adm', from: 'tai_po', to: 'admiralty', points: 10 },
+  { id: 'm-ktown-tko', from: 'kennedy_town', to: 'tko', points: 10 },
+  { id: 'm-air-tst', from: 'airport', to: 'tsim_sha_tsui', points: 11 },
+  { id: 'm-wks-hh', from: 'wu_kai_sha', to: 'hung_hom', points: 9 },
 
   // Cross-Territory (14-20 pts)
   { id: 'm-air-pl', from: 'airport', to: 'po_lam', points: 18 },
