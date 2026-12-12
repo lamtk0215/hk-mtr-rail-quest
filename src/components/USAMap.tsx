@@ -389,6 +389,8 @@ export const USAMap: React.FC<USAMapProps> = ({
             const strokeColor = isClaimed
               ? playerColorById[ownerId] ?? '#f59e0b'
               : (route.customHex ?? ROUTE_COLOR_HEX[route.color]);
+            const ownerIdx = isClaimed ? players.findIndex((p) => p.id === ownerId) : -1;
+            const ownerTag = ownerIdx >= 0 ? `P${ownerIdx + 1}` : '';
 
             return (
               <g
@@ -403,6 +405,18 @@ export const USAMap: React.FC<USAMapProps> = ({
                 {/* Invisible wider hit target for touch */}
                 <path d={path} fill="none" stroke="transparent" strokeWidth="18" />
 
+                {/* Claimed route outer player-color halo glow */}
+                {isClaimed && (
+                  <path
+                    d={path}
+                    fill="none"
+                    stroke={strokeColor}
+                    strokeWidth="13"
+                    strokeOpacity="0.35"
+                    strokeLinecap="round"
+                  />
+                )}
+
                 {/* Selection or claimable outer glow */}
                 {(isSelected || claimable) && !isClaimed && (
                   <path
@@ -415,14 +429,14 @@ export const USAMap: React.FC<USAMapProps> = ({
                   />
                 )}
 
-                {/* Track bed */}
+                {/* Track bed / dark casing */}
                 <path
                   d={path}
                   fill="none"
                   stroke="#020617"
-                  strokeWidth={isClaimed ? 7.5 : 5.5}
+                  strokeWidth={isClaimed ? 10.5 : 5}
                   strokeLinecap="round"
-                  opacity={isClaimed ? 0.95 : 0.75}
+                  opacity={isClaimed ? 0.98 : 0.7}
                 />
 
                 {/* Main track line */}
@@ -430,26 +444,48 @@ export const USAMap: React.FC<USAMapProps> = ({
                   d={path}
                   fill="none"
                   stroke={strokeColor}
-                  strokeWidth={isClaimed ? 5 : 3.2}
-                  strokeDasharray={isClaimed ? 'none' : '8 5'}
+                  strokeWidth={isClaimed ? 7.5 : 3}
+                  strokeDasharray={isClaimed ? 'none' : '7 5'}
                   strokeLinecap="round"
-                  opacity={isClaimed ? 1 : claimable ? 0.95 : 0.6}
+                  opacity={isClaimed ? 1 : claimable ? 0.9 : 0.45}
                 />
 
-                {/* Train sleepers on claimed routes */}
+                {/* Bright white train cars on claimed routes */}
                 {isClaimed && (
                   <path
                     d={path}
                     fill="none"
                     stroke="#ffffff"
-                    strokeWidth="1.5"
-                    strokeDasharray="3 7"
-                    opacity="0.7"
+                    strokeWidth="2.2"
+                    strokeDasharray="6 6"
+                    strokeLinecap="round"
+                    opacity="0.9"
                   />
                 )}
 
-                {/* Route Length Badge */}
-                {!isClaimed && (
+                {/* Midpoint Badge: Owner Tag when claimed, Route Length when unclaimed */}
+                {isClaimed ? (
+                  <g transform={`translate(${midX}, ${midY})`}>
+                    <circle
+                      r="10.5"
+                      fill={strokeColor}
+                      stroke="#ffffff"
+                      strokeWidth="2"
+                    />
+                    <text
+                      y="3.5"
+                      textAnchor="middle"
+                      fill="#ffffff"
+                      fontSize="8.5"
+                      fontWeight="800"
+                      stroke="#020617"
+                      strokeWidth="2"
+                      paintOrder="stroke"
+                    >
+                      {ownerTag}
+                    </text>
+                  </g>
+                ) : (
                   <g transform={`translate(${midX}, ${midY})`}>
                     <circle
                       r={isSelected ? 10 : 8.5}
