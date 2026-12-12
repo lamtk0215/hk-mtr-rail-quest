@@ -26,6 +26,7 @@ import {
   getValidColorsForRoute,
   getRouteEffectiveCost,
   getPlayerLiveScore,
+  isPlayerBot,
 } from '../engine/gameLogic';
 import { USAMap } from './USAMap';
 import { PlayerShapeIcon, getPlayerShape } from './PlayerShapeIcon';
@@ -87,13 +88,13 @@ export const GameBoard: React.FC<GameBoardProps> = ({
   >(null);
 
   const activePlayer = game.players[game.currentPlayerIndex];
-  const isBotTurn = Boolean(activePlayer.isBot);
+  const isBotTurn = isPlayerBot(activePlayer);
   const isMyTurn = !isBotTurn && (!localPlayerId || activePlayer.id === localPlayerId);
   // In online mode, always display THIS player's own private hand & missions
   const currentPlayer =
     (localPlayerId ? game.players.find((p) => p.id === localPlayerId) : undefined) ??
     activePlayer;
-  const isViewingBot = Boolean(currentPlayer.isBot);
+  const isViewingBot = isPlayerBot(currentPlayer);
   const getCityDisplayName = (id: string) => getCityLabel(id, lang);
   const canStartAction = isMyTurn && game.turnState === 'choosing';
   const isDrawingSecond = isMyTurn && game.turnState === 'drawing_second';

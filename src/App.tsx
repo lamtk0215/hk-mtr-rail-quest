@@ -10,6 +10,7 @@ import {
   drawEventCard,
   calculateFinalScores,
   computeBotAction,
+  isPlayerBot,
   PlayerSetupInput,
 } from './engine/gameLogic';
 import { PLAYER_COLORS } from './data/usaMap';
@@ -252,7 +253,7 @@ export default function App() {
 
   // Automatic CPU / AI turn runner (runs locally, or on Host in Online mode)
   const activePlayerForBot = game?.players[game.currentPlayerIndex];
-  const activeIsBot = Boolean(activePlayerForBot?.isBot);
+  const activeIsBot = isPlayerBot(activePlayerForBot);
   const botTriggerKey = game
     ? `${game.id}-${game.turnNumber}-${game.currentPlayerIndex}-${game.turnState}-${game.players[game.currentPlayerIndex]?.hand.length}`
     : '';
@@ -266,7 +267,7 @@ export default function App() {
       const current = gameRef.current;
       if (!current || current.isFinished) return;
       const currActive = current.players[current.currentPlayerIndex];
-      if (!currActive?.isBot) return;
+      if (!isPlayerBot(currActive)) return;
       const decision = computeBotAction(current);
       const next = applyActionToState(current, decision);
       setGame(next);

@@ -834,3 +834,9 @@ export function computeBotAction(game: GameState): BotDecision {
   }
   return { type: 'draw_deck' };
 }
+
+export function isPlayerBot(player: Player | undefined): boolean {
+  if (!player) return false;
+  return Boolean(player.isBot || /^(🤖\s*)?(電腦|CPU)/i.test(player.name.trim()));
+}
+
