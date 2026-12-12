@@ -77,71 +77,69 @@ export const CITY_MAP: Record<string, City> = Object.fromEntries(
 );
 
 export const ROUTES: Route[] = [
-  // 機場快線 Airport Express (Teal/Gray - Any Color) & 東涌線 Tung Chung Line (Orange)
-  { id: 'air-tc', from: 'airport', to: 'tung_chung', length: 1, color: 'gray' },
-  { id: 'air-ty', from: 'airport', to: 'tsing_yi', length: 4, color: 'gray', curveOffset: -20 },
+  // 機場快線 Airport Express (Teal/Gray - Any Color)
+  { id: 'air-ty', from: 'airport', to: 'tsing_yi', length: 3, color: 'gray', curveOffset: -16 },
+  { id: 'ty-wk', from: 'tsing_yi', to: 'west_kowloon', length: 3, color: 'gray', curveOffset: 16 },
+  { id: 'wk-cen-ae', from: 'west_kowloon', to: 'central', length: 2, color: 'gray', curveOffset: -10 },
+
+  // 東涌線 Tung Chung Line (Orange)
   { id: 'tc-dis', from: 'tung_chung', to: 'disneyland', length: 2, color: 'orange' },
   { id: 'dis-ty', from: 'disneyland', to: 'tsing_yi', length: 2, color: 'orange' },
   { id: 'ty-lk', from: 'tsing_yi', to: 'lai_king', length: 2, color: 'orange' },
-  { id: 'ty-wk', from: 'tsing_yi', to: 'west_kowloon', length: 3, color: 'gray', curveOffset: 18 },
   { id: 'lk-nc', from: 'lai_king', to: 'nam_cheong', length: 2, color: 'orange' },
   { id: 'nc-wk', from: 'nam_cheong', to: 'west_kowloon', length: 1, color: 'orange' },
-  { id: 'wk-cen', from: 'west_kowloon', to: 'central', length: 2, color: 'orange' },
+  { id: 'wk-cen', from: 'west_kowloon', to: 'central', length: 2, color: 'orange', curveOffset: 10 },
 
-  // 屯馬線 Tuen Ma Line (Gold/Brown-Yellow) & 荃灣線 Tsuen Wan Line (Red)
+  // 屯馬線 Tuen Ma Line (Gold)
   { id: 'tm-yl', from: 'tuen_mun', to: 'yuen_long', length: 3, color: 'yellow' },
-  { id: 'tm-tw', from: 'tuen_mun', to: 'tsuen_wan', length: 3, color: 'yellow', curveOffset: 12 },
-  { id: 'yl-tw', from: 'yuen_long', to: 'tsuen_wan', length: 3, color: 'yellow' },
-  { id: 'yl-ss', from: 'yuen_long', to: 'sheung_shui', length: 4, color: 'white', curveOffset: -14 },
-  { id: 'yl-mf', from: 'yuen_long', to: 'mei_foo', length: 4, color: 'yellow', curveOffset: -10 },
-  { id: 'tw-lk', from: 'tsuen_wan', to: 'lai_king', length: 2, color: 'red' },
-  { id: 'tw-mf', from: 'tsuen_wan', to: 'mei_foo', length: 2, color: 'red' },
-  { id: 'lk-mf', from: 'lai_king', to: 'mei_foo', length: 1, color: 'red' },
+  { id: 'yl-mf', from: 'yuen_long', to: 'mei_foo', length: 4, color: 'yellow', curveOffset: -12 },
   { id: 'mf-nc', from: 'mei_foo', to: 'nam_cheong', length: 2, color: 'yellow' },
-  { id: 'mf-pe', from: 'mei_foo', to: 'prince_edward', length: 2, color: 'red' },
   { id: 'nc-tst', from: 'nam_cheong', to: 'tsim_sha_tsui', length: 2, color: 'yellow', curveOffset: 10 },
+  { id: 'tst-hh', from: 'tsim_sha_tsui', to: 'hung_hom', length: 1, color: 'yellow' },
+  { id: 'hh-dh', from: 'hung_hom', to: 'diamond_hill', length: 3, color: 'yellow' },
+  { id: 'dh-twai', from: 'diamond_hill', to: 'tai_wai', length: 2, color: 'yellow' },
+  { id: 'twai-wks', from: 'tai_wai', to: 'wu_kai_sha', length: 3, color: 'yellow', curveOffset: 12 },
 
-  // 荃灣線 Tsuen Wan Line (Red) & 過海段
+  // 荃灣線 Tsuen Wan Line (Red)
+  { id: 'tw-lk', from: 'tsuen_wan', to: 'lai_king', length: 2, color: 'red' },
+  { id: 'lk-mf', from: 'lai_king', to: 'mei_foo', length: 1, color: 'red' },
+  { id: 'mf-pe', from: 'mei_foo', to: 'prince_edward', length: 2, color: 'red' },
   { id: 'pe-mk', from: 'prince_edward', to: 'mong_kok', length: 1, color: 'red' },
   { id: 'mk-tst', from: 'mong_kok', to: 'tsim_sha_tsui', length: 2, color: 'red' },
-  { id: 'mk-hh', from: 'mong_kok', to: 'hung_hom', length: 2, color: 'white' },
-  { id: 'tst-hh', from: 'tsim_sha_tsui', to: 'hung_hom', length: 1, color: 'yellow' },
   { id: 'tst-adm', from: 'tsim_sha_tsui', to: 'admiralty', length: 2, color: 'red' },
-  { id: 'tst-cen', from: 'tsim_sha_tsui', to: 'central', length: 2, color: 'red', curveOffset: -10 },
+  { id: 'adm-cen-tw', from: 'admiralty', to: 'central', length: 1, color: 'red', curveOffset: -10 },
 
-  // 東鐵線 East Rail Line (Sky Blue / white key) & 屯馬線東段 (Yellow)
-  { id: 'ss-tp', from: 'sheung_shui', to: 'tai_po', length: 2, color: 'white' },
-  { id: 'tp-st', from: 'tai_po', to: 'sha_tin', length: 2, color: 'white' },
-  { id: 'tp-wks', from: 'tai_po', to: 'wu_kai_sha', length: 3, color: 'yellow', curveOffset: -10 },
-  { id: 'wks-st', from: 'wu_kai_sha', to: 'sha_tin', length: 3, color: 'yellow' },
-  { id: 'st-twai', from: 'sha_tin', to: 'tai_wai', length: 1, color: 'white' },
-  { id: 'twai-kt', from: 'tai_wai', to: 'kowloon_tong', length: 2, color: 'white' },
-  { id: 'twai-dh', from: 'tai_wai', to: 'diamond_hill', length: 2, color: 'yellow' },
-  { id: 'kt-hh', from: 'kowloon_tong', to: 'hung_hom', length: 2, color: 'white' },
-  { id: 'hh-adm', from: 'hung_hom', to: 'admiralty', length: 3, color: 'white', curveOffset: 10 },
-  { id: 'hh-dh', from: 'hung_hom', to: 'diamond_hill', length: 3, color: 'yellow' },
-
-  // 觀塘線 Kwun Tong Line (Green) & 將軍澳線 Tseung Kwan O Line (Purple)
+  // 觀塘線 Kwun Tong Line (Green)
   { id: 'pe-kt', from: 'prince_edward', to: 'kowloon_tong', length: 2, color: 'green' },
   { id: 'kt-dh', from: 'kowloon_tong', to: 'diamond_hill', length: 2, color: 'green' },
   { id: 'dh-kwun', from: 'diamond_hill', to: 'kwun_tong', length: 2, color: 'green' },
   { id: 'kwun-yt', from: 'kwun_tong', to: 'yau_tong', length: 2, color: 'green' },
+
+  // 東鐵線 East Rail Line (Sky Blue / white key)
+  { id: 'ss-tp', from: 'sheung_shui', to: 'tai_po', length: 2, color: 'white' },
+  { id: 'tp-st', from: 'tai_po', to: 'sha_tin', length: 2, color: 'white' },
+  { id: 'st-twai', from: 'sha_tin', to: 'tai_wai', length: 1, color: 'white' },
+  { id: 'twai-kt', from: 'tai_wai', to: 'kowloon_tong', length: 2, color: 'white' },
+  { id: 'kt-hh', from: 'kowloon_tong', to: 'hung_hom', length: 2, color: 'white' },
+  { id: 'hh-adm', from: 'hung_hom', to: 'admiralty', length: 3, color: 'white', curveOffset: 10 },
+
+  // 將軍澳線 Tseung Kwan O Line (Purple)
+  { id: 'np-qb-tko', from: 'north_point', to: 'quarry_bay', length: 1, color: 'purple', curveOffset: -10 },
+  { id: 'qb-yt', from: 'quarry_bay', to: 'yau_tong', length: 2, color: 'purple' },
   { id: 'yt-tko', from: 'yau_tong', to: 'tko', length: 2, color: 'purple' },
   { id: 'tko-pl', from: 'tko', to: 'po_lam', length: 2, color: 'purple' },
   { id: 'tko-lp', from: 'tko', to: 'lohas_park', length: 2, color: 'purple' },
-  { id: 'yt-qb', from: 'yau_tong', to: 'quarry_bay', length: 2, color: 'purple' },
-  { id: 'yt-np', from: 'yau_tong', to: 'north_point', length: 3, color: 'purple', curveOffset: -12 },
 
-  // 港島線 Island Line (Blue) & 南港島線 South Island Line (Yellow-Gold)
+  // 港島線 Island Line (Blue)
   { id: 'ktown-cen', from: 'kennedy_town', to: 'central', length: 2, color: 'blue' },
-  { id: 'ktown-op', from: 'kennedy_town', to: 'ocean_park', length: 3, color: 'yellow', curveOffset: 16 },
-  { id: 'cen-adm', from: 'central', to: 'admiralty', length: 1, color: 'blue' },
-  { id: 'adm-op', from: 'admiralty', to: 'ocean_park', length: 2, color: 'yellow' },
+  { id: 'cen-adm', from: 'central', to: 'admiralty', length: 1, color: 'blue', curveOffset: 10 },
   { id: 'adm-cwb', from: 'admiralty', to: 'causeway_bay', length: 1, color: 'blue' },
   { id: 'cwb-np', from: 'causeway_bay', to: 'north_point', length: 1, color: 'blue' },
-  { id: 'cwb-op', from: 'causeway_bay', to: 'ocean_park', length: 2, color: 'yellow', curveOffset: 10 },
-  { id: 'np-qb', from: 'north_point', to: 'quarry_bay', length: 1, color: 'blue' },
+  { id: 'np-qb', from: 'north_point', to: 'quarry_bay', length: 1, color: 'blue', curveOffset: 10 },
   { id: 'qb-cw', from: 'quarry_bay', to: 'chai_wan', length: 2, color: 'blue' },
+
+  // 南港島線 South Island Line (Gold)
+  { id: 'adm-op', from: 'admiralty', to: 'ocean_park', length: 2, color: 'yellow' },
 ];
 
 export const ROUTE_POINTS_BY_LENGTH: Record<number, number> = {
