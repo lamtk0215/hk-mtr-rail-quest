@@ -383,7 +383,7 @@ export const USAMap: React.FC<USAMapProps> = ({
 
             const strokeColor = isClaimed
               ? playerColorById[ownerId] ?? '#f59e0b'
-              : ROUTE_COLOR_HEX[route.color];
+              : (route.customHex ?? ROUTE_COLOR_HEX[route.color]);
 
             return (
               <g
