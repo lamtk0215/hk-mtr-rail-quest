@@ -225,27 +225,8 @@ export const GameBoard: React.FC<GameBoardProps> = ({
               })}
           </div>
 
-          {/* Utility Buttons + Landscape Drawer Toggle + Language Toggle */}
+          {/* Utility Buttons + Fixed-Position Landscape Drawer Toggle */}
           <div className="flex items-center gap-1">
-            {!isFullMap && (
-              <button
-                type="button"
-                onClick={() => setIsDrawerCollapsed((v) => !v)}
-                className={`hidden landscape:inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg text-xs font-extrabold cursor-pointer transition ${
-                  isDrawerCollapsed
-                    ? 'bg-[#00F5D4] text-[#070B14] hover:bg-teal-300 shadow-[0_0_12px_rgba(0,245,212,0.4)]'
-                    : 'bg-[#263449] text-[#00F5D4] hover:bg-slate-700 border border-[#00F5D4]/40'
-                }`}
-              >
-                {isDrawerCollapsed
-                  ? lang === 'en'
-                    ? `◀ Cards (${currentPlayer.hand.length})`
-                    : `◀ 展開卡片 (${currentPlayer.hand.length})`
-                  : lang === 'en'
-                  ? '▶ Hide'
-                  : '▶ 收埋'}
-              </button>
-            )}
             <button
               onClick={onToggleLang}
               className="px-2 py-1.5 rounded-lg bg-[#263449] hover:bg-slate-700 text-[#14B8A6] text-xs font-bold cursor-pointer"
@@ -274,6 +255,25 @@ export const GameBoard: React.FC<GameBoardProps> = ({
             >
               <Home className="w-4 h-4" />
             </button>
+            {!isFullMap && (
+              <button
+                type="button"
+                onClick={() => setIsDrawerCollapsed((v) => !v)}
+                className={`hidden landscape:inline-flex items-center justify-center w-[84px] py-1.5 rounded-lg text-xs font-extrabold cursor-pointer transition shrink-0 ${
+                  isDrawerCollapsed
+                    ? 'bg-[#00F5D4] text-[#070B14] hover:bg-teal-300 shadow-[0_0_12px_rgba(0,245,212,0.4)]'
+                    : 'bg-[#263449] text-[#00F5D4] hover:bg-slate-700 border border-[#00F5D4]/40'
+                }`}
+              >
+                {isDrawerCollapsed
+                  ? lang === 'en'
+                    ? `◀ (${currentPlayer.hand.length})`
+                    : `◀ 展開(${currentPlayer.hand.length})`
+                  : lang === 'en'
+                  ? '▶ Hide'
+                  : '▶ 收埋'}
+              </button>
+            )}
           </div>
         </div>
       </header>
