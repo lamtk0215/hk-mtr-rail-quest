@@ -1,4 +1,4 @@
-import React, { useState, useRef, useMemo } from 'react';
+import React, { useState, useRef, useMemo, useEffect } from 'react';
 import { ZoomIn, ZoomOut, RotateCcw, Maximize2, Minimize2, X, Train, Trophy, MapPin } from 'lucide-react';
 import {
   MAP_WIDTH,
@@ -121,6 +121,25 @@ export const USAMap: React.FC<USAMapProps> = ({
     setZoom(1);
     setPan({ x: 0, y: 0 });
   };
+
+  // Auto-center & fit map when rotating between portrait and landscape
+  useEffect(() => {
+    let lastLandscape = window.innerWidth > window.innerHeight;
+    const onResize = () => {
+      const nowLandscape = window.innerWidth > window.innerHeight;
+      if (nowLandscape !== lastLandscape) {
+        lastLandscape = nowLandscape;
+        setZoom(1);
+        setPan({ x: 0, y: 0 });
+      }
+    };
+    window.addEventListener('resize', onResize);
+    window.addEventListener('orientationchange', onResize);
+    return () => {
+      window.removeEventListener('resize', onResize);
+      window.removeEventListener('orientationchange', onResize);
+    };
+  }, []);
 
   const handlePointerDown = (e: React.PointerEvent<SVGSVGElement>) => {
     const isInteractive = Boolean((e.target as HTMLElement).closest('[data-interactive="true"]'));

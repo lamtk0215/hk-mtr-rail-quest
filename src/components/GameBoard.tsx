@@ -83,6 +83,7 @@ export const GameBoard: React.FC<GameBoardProps> = ({
   const [highlightedCities, setHighlightedCities] = useState<string[]>([]);
   const [selectedMissionIds, setSelectedMissionIds] = useState<string[]>([]);
   const [isFullMap, setIsFullMap] = useState(false);
+  const [isDrawerCollapsed, setIsDrawerCollapsed] = useState(false);
   const [pendingDrawChoice, setPendingDrawChoice] = useState<
     { type: 'faceUp'; index: number; card: TrainColor } | { type: 'deck' } | null
   >(null);
@@ -122,6 +123,7 @@ export const GameBoard: React.FC<GameBoardProps> = ({
 
   const handleSelectRoute = (route: Route) => {
     setSelectedRoute(route);
+    setIsDrawerCollapsed(false);
     const valid = getValidColorsForRoute(currentPlayer, route);
     setChosenPayColor(valid[0]);
   };
@@ -154,10 +156,10 @@ export const GameBoard: React.FC<GameBoardProps> = ({
     canClaimRoute(currentPlayer, selectedRoute, game.claimedRoutes);
 
   return (
-    <div className="h-dvh overflow-hidden bg-[#101827] text-[#F8FAFC] flex flex-col">
-      {/* Top Header Bar */}
-      <header className="shrink-0 z-30 bg-[#1E293B] border-b border-slate-700/80 px-3 sm:px-4 py-1.5">
-        <div className="max-w-[1680px] mx-auto flex flex-wrap items-center justify-between gap-2">
+    <div className="w-screen h-dvh overflow-hidden bg-[#101827] text-[#F8FAFC] flex flex-col">
+      {/* Top Header Bar (Respects iPhone left/right safe areas in landscape) */}
+      <header className="shrink-0 z-30 bg-[#1E293B] border-b border-slate-700/80 py-1.5 pl-[max(0.75rem,env(safe-area-inset-left))] pr-[max(0.75rem,env(safe-area-inset-right))]">
+        <div className="max-w-[1680px] landscape:max-w-none mx-auto flex flex-wrap items-center justify-between gap-2">
           {/* Brand + Active Turn Indicator */}
           <div className="flex items-center gap-2.5">
             <span className="hidden sm:inline-flex items-center px-2 py-0.5 rounded-md bg-[#14B8A6]/15 border border-[#14B8A6]/40 text-[#14B8A6] text-xs font-extrabold tracking-wider">
@@ -265,8 +267,8 @@ export const GameBoard: React.FC<GameBoardProps> = ({
         </div>
       )}
 
-      {/* Always-Visible Current Player Hand Bar */}
-      <div className="shrink-0 bg-[#1E293B]/70 border-b border-slate-800 px-3 sm:px-4 py-1.5">
+      {/* Portrait-Only Single-Row Hand Bar (In Landscape, full multi-row hand lives inside the Right Drawer) */}
+      <div className="shrink-0 landscape:hidden bg-[#1E293B]/70 border-b border-slate-800 px-3 sm:px-4 py-1.5">
         <div className="max-w-[1680px] mx-auto flex items-center gap-2 overflow-x-auto">
           <span className="text-[11px] font-bold text-slate-300 shrink-0 flex items-center gap-1">
             🃏 {lang === 'en' ? `Hand (${currentPlayer.hand.length}):` : `手牌 (${currentPlayer.hand.length}):`}
@@ -305,17 +307,17 @@ export const GameBoard: React.FC<GameBoardProps> = ({
         </div>
       </div>
 
-      {/* Main Content — Desktop 3-Column Strategy Dashboard + Mobile Frozen Light Map */}
+      {/* Main Content — Edge-to-Edge Fullscreen Map + Collapsible Right Drawer in Landscape; Frozen Map in Portrait */}
       <main
-        className={`flex-1 min-h-0 max-w-[1680px] w-full mx-auto p-2 flex flex-col gap-2 ${
+        className={`relative flex-1 min-h-0 w-full mx-auto flex flex-col gap-2 p-2 landscape:p-0 landscape:block landscape:max-w-none ${
           isFullMap
-            ? 'md:grid md:grid-cols-1 landscape:grid landscape:grid-cols-1'
-            : 'md:grid md:grid-cols-[1fr_230px] landscape:grid landscape:grid-cols-[1fr_205px] lg:grid-cols-[215px_1fr_260px]'
+            ? 'max-w-[1680px]'
+            : 'max-w-[1680px] lg:grid lg:grid-cols-[215px_1fr_320px] lg:p-2'
         }`}
       >
-        {/* Desktop Left Live Leaderboard Sidebar */}
+        {/* Desktop Left Live Leaderboard Sidebar (Portrait/Tall Desktop lg+) */}
         {!isFullMap && (
-          <aside className="hidden lg:flex flex-col bg-[#1E293B] border border-slate-700/80 rounded-xl p-3 overflow-y-auto gap-2">
+          <aside className="hidden lg:flex landscape:hidden xl:landscape:flex flex-col bg-[#1E293B] border border-slate-700/80 rounded-xl p-3 overflow-y-auto gap-2">
             <div className="text-[11px] font-extrabold uppercase tracking-wider text-[#94A3B8] pb-1 border-b border-slate-700/80">
               {lang === 'en' ? 'Live Leaderboard' : '即時排行榜'}
             </div>
@@ -499,9 +501,112 @@ export const GameBoard: React.FC<GameBoardProps> = ({
           )}
         </div>
 
-        {/* Right / Bottom Control Panel (Hidden in Full-Screen Map mode; scrolls independently below frozen map in portrait) */}
+        {/* Right / Bottom Control Panel (Collapsible Floating Drawer in Landscape!) */}
         {!isFullMap && (
-        <div className="flex-1 min-h-0 min-w-0 bg-slate-900 border border-slate-800 rounded-xl flex flex-col overflow-hidden">
+        <div
+          className={`flex-1 min-h-0 min-w-0 bg-slate-900 border border-slate-800 rounded-xl flex flex-col overflow-visible landscape:overflow-visible landscape:absolute landscape:top-0 landscape:right-0 landscape:bottom-0 landscape:z-30 landscape:w-[min(340px,42vw)] landscape:bg-[#0B1325]/92 landscape:backdrop-blur-md landscape:border-y-0 landscape:border-r-0 landscape:border-l landscape:border-slate-700/80 landscape:rounded-none landscape:shadow-2xl landscape:transition-transform landscape:duration-300 landscape:pr-[env(safe-area-inset-right)] landscape:pb-[env(safe-area-inset-bottom)] ${
+            isDrawerCollapsed ? 'landscape:translate-x-full' : 'landscape:translate-x-0'
+          }`}
+        >
+          {/* Landscape Left-Edge Floating Toggle Handle */}
+          <button
+            type="button"
+            onClick={() => setIsDrawerCollapsed((v) => !v)}
+            className="hidden landscape:flex items-center gap-1 absolute top-1/2 -translate-y-1/2 -left-[1px] -translate-x-full px-2.5 py-3 rounded-l-xl bg-[#0B1325]/95 border border-r-0 border-[#00F5D4]/60 text-[#00F5D4] hover:bg-[#1E293B] text-xs font-extrabold shadow-xl cursor-pointer whitespace-nowrap transition"
+            title={isDrawerCollapsed ? '展開卡片' : '收埋面板'}
+          >
+            {isDrawerCollapsed
+              ? lang === 'en'
+                ? `◀ Cards (${currentPlayer.hand.length})`
+                : `◀ 展開卡片 (${currentPlayer.hand.length})`
+              : lang === 'en'
+              ? '▶ Hide'
+              : '▶ 收埋'}
+          </button>
+
+          {/* Landscape Multi-Row Wrapped Hand (Pinned at top of Right Drawer, never clipped!) */}
+          <div className="hidden landscape:block shrink-0 px-3 py-2 border-b border-slate-700/80 bg-[#101827]/70">
+            <div className="text-[11px] font-bold text-[#00F5D4] mb-1.5 flex items-center justify-between">
+              <span>
+                🃏 {lang === 'en' ? `My Hand (${currentPlayer.hand.length})` : `我的手牌 (${currentPlayer.hand.length})`}
+              </span>
+            </div>
+            {isViewingBot ? (
+              <div className="text-[11px] font-semibold text-[#E0AAFF]">
+                🔒 {lang === 'en'
+                  ? `${currentPlayer.name} holds ${currentPlayer.hand.length} hidden cards`
+                  : `${currentPlayer.name} 持有 ${currentPlayer.hand.length} 張手牌（思考中...）`}
+              </div>
+            ) : currentPlayer.hand.length === 0 ? (
+              <div className="text-[11px] text-slate-500">
+                {lang === 'en' ? 'No cards in hand' : '暫無車票卡'}
+              </div>
+            ) : (
+              <div className="flex flex-wrap gap-1.5">
+                {(['red', 'blue', 'green', 'yellow', 'orange', 'purple', 'white', 'wild'] as TrainColor[])
+                  .filter((c) => handCounts[c] > 0)
+                  .map((color) => {
+                    const st = TRAIN_CARD_STYLES[color];
+                    const labelText = getCardLabel(color, lang);
+                    return (
+                      <span
+                        key={`drawer-hand-${color}`}
+                        className={`inline-flex items-center gap-1 px-2 py-0.5 rounded-md border text-[11px] font-bold shadow-sm ${st.bg} ${st.border} ${st.text}`}
+                      >
+                        <span>{labelText}</span>
+                        <span className="px-1 rounded bg-black/25 text-[10px]">
+                          ×{handCounts[color]}
+                        </span>
+                      </span>
+                    );
+                  })}
+              </div>
+            )}
+          </div>
+
+          {/* Landscape Compact Selected Route Bar inside Drawer */}
+          {selectedRoute && (
+            <div className="hidden landscape:flex flex-col gap-1.5 shrink-0 px-3 py-2 border-b border-amber-500/40 bg-amber-500/10 text-xs">
+              <div className="flex items-center justify-between gap-2">
+                <span className="font-bold text-white truncate">
+                  {getCityDisplayName(selectedRoute.from)} ↔ {getCityDisplayName(selectedRoute.to)}
+                </span>
+                <button
+                  onClick={() => setSelectedRoute(null)}
+                  className="text-[11px] px-2 py-0.5 rounded bg-slate-800 text-slate-300 cursor-pointer shrink-0"
+                >
+                  {lang === 'en' ? 'Close' : '關閉'}
+                </button>
+              </div>
+              <div className="flex items-center justify-between gap-2 text-[11px] text-slate-300">
+                <span>
+                  {selectedRoute.color === 'gray'
+                    ? lang === 'en' ? 'Any Color' : '任意顏色'
+                    : getCardLabel(selectedRoute.color, lang)}{' '}
+                  • {getRouteEffectiveCost(selectedRoute, currentPlayer)} {lang === 'en' ? 'cards' : '張'}
+                </span>
+                {selectedRouteClaimable ? (
+                  <button
+                    onClick={handleConfirmClaim}
+                    className="px-3 py-1 rounded-lg bg-[#00F5D4] hover:bg-teal-300 text-[#070B14] font-extrabold text-xs cursor-pointer"
+                  >
+                    {lang === 'en' ? '✓ Claim' : '✓ 確認佔領'}
+                  </button>
+                ) : (
+                  !game.claimedRoutes[selectedRoute.id] && (
+                    <span className="text-rose-400 font-semibold">
+                      {!isMyTurn
+                        ? lang === 'en' ? 'Wait' : '等待回合'
+                        : !canStartAction
+                        ? lang === 'en' ? 'Finish draw' : '先完成抽卡'
+                        : lang === 'en' ? 'Need cards' : '車票不足'}
+                    </span>
+                  )
+                )}
+              </div>
+            </div>
+          )}
+
           {/* Tabs */}
           <div className="shrink-0 grid grid-cols-3 border-b border-slate-800 bg-slate-950/60">
             <button

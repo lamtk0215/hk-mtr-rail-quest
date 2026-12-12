@@ -5,8 +5,13 @@
     font-family: 'Inter', 'Noto Sans TC', system-ui, -apple-system, sans-serif;
     background-color: #070b14;
     color: #f8fafc;
-    padding-top: env(safe-area-inset-top);
-    padding-bottom: env(safe-area-inset-bottom);
+  }
+
+  @media (orientation: portrait) {
+    body {
+      padding-top: env(safe-area-inset-top);
+      padding-bottom: env(safe-area-inset-bottom);
+    }
   }
 
   h1, h2, h3, .font-display {
