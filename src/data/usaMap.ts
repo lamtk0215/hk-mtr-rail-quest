@@ -154,7 +154,7 @@ export const PLAYER_COLORS: PlayerColorOption[] = [
   { id: 'crimson', name: '荃灣紅 Red', hex: '#E2231A', bgClass: 'bg-red-600', borderClass: 'border-red-400', textClass: 'text-red-400' },
   { id: 'cobalt', name: '港島藍 Blue', hex: '#0071CE', bgClass: 'bg-blue-600', borderClass: 'border-blue-400', textClass: 'text-blue-400' },
   { id: 'emerald', name: '觀塘綠 Green', hex: '#00AB4E', bgClass: 'bg-emerald-600', borderClass: 'border-emerald-400', textClass: 'text-emerald-400' },
-  { id: 'amber', name: '屯馬金 Gold', hex: '#D97706', bgClass: 'bg-amber-600', borderClass: 'border-amber-400', textClass: 'text-amber-400' },
+  { id: 'amber', name: '屯馬啡灰 Brown', hex: '#8D7466', bgClass: 'bg-[#8D7466]', borderClass: 'border-stone-400', textClass: 'text-stone-300' },
   { id: 'violet', name: '將軍澳紫 Purple', hex: '#7D499D', bgClass: 'bg-purple-600', borderClass: 'border-purple-400', textClass: 'text-purple-400' },
 ];
 
@@ -165,7 +165,7 @@ export const TRAIN_CARD_STYLES: Record<
   red: { label: '荃灣紅 Red', hex: '#E2231A', bg: 'bg-[#E2231A]', border: 'border-red-300', text: 'text-white' },
   blue: { label: '港島藍 Blue', hex: '#0071CE', bg: 'bg-[#0071CE]', border: 'border-blue-300', text: 'text-white' },
   green: { label: '觀塘綠 Green', hex: '#00AB4E', bg: 'bg-[#00AB4E]', border: 'border-emerald-300', text: 'text-white' },
-  yellow: { label: '屯馬金 Gold', hex: '#C88A2E', bg: 'bg-[#C88A2E]', border: 'border-amber-200', text: 'text-slate-950' },
+  yellow: { label: '屯馬啡灰 Brown', hex: '#8D7466', bg: 'bg-[#8D7466]', border: 'border-stone-300', text: 'text-white' },
   orange: { label: '東涌橙 Orange', hex: '#F7943E', bg: 'bg-[#F7943E]', border: 'border-orange-200', text: 'text-slate-950' },
   purple: { label: '將軍澳紫 Purple', hex: '#7D499D', bg: 'bg-[#7D499D]', border: 'border-purple-300', text: 'text-white' },
   white: { label: '東鐵淺藍 Sky', hex: '#53B7E8', bg: 'bg-[#53B7E8]', border: 'border-sky-200', text: 'text-slate-950' },
@@ -176,7 +176,7 @@ export const ROUTE_COLOR_HEX: Record<RouteColor, string> = {
   red: '#E2231A',     // 荃灣線 Tsuen Wan Line
   blue: '#0071CE',    // 港島線 Island Line
   green: '#00AB4E',   // 觀塘線 Kwun Tong Line
-  yellow: '#C88A2E',  // 屯馬線 / 南港島線 Tuen Ma / South Island
+  yellow: '#8D7466',  // 屯馬線 Tuen Ma Line (咖啡灰色)
   orange: '#F7943E',  // 東涌線 Tung Chung Line
   purple: '#7D499D',  // 將軍澳線 Tseung Kwan O Line
   white: '#53B7E8',   // 東鐵線 East Rail Line
