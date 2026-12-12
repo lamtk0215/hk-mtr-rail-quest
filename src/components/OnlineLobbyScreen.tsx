@@ -2,6 +2,7 @@ import React, { useState } from 'react';
 import { ArrowLeft, Copy, Check, Users, Play, Wifi, Loader2 } from 'lucide-react';
 import { PLAYER_COLORS } from '../data/usaMap';
 import { LobbyPlayer } from '../engine/multiplayer';
+import { CyberBackground } from './CyberBackground';
 
 interface OnlineLobbyScreenProps {
   lang: 'zh' | 'en';
@@ -44,6 +45,7 @@ export const OnlineLobbyScreen: React.FC<OnlineLobbyScreenProps> = ({
   const [copied, setCopied] = useState(false);
 
   const inRoom = status === 'connected' && Boolean(roomCode);
+  const factionHex = PLAYER_COLORS.find((c) => c.id === colorId)?.hex ?? '#00F5D4';
 
   const handleCopyInvite = () => {
     const url = `${window.location.origin}${window.location.pathname}?room=${roomCode}`;
@@ -63,35 +65,45 @@ export const OnlineLobbyScreen: React.FC<OnlineLobbyScreenProps> = ({
   };
 
   return (
-    <div className="min-h-screen bg-slate-950 text-slate-100 flex flex-col items-center justify-center p-4">
-      <div className="w-full max-w-lg bg-slate-900 border border-slate-800 rounded-2xl p-6 shadow-2xl">
-        <div className="flex items-center justify-between mb-5">
+    <div className="min-h-screen bg-[#070B14] text-[#F8FAFC] flex flex-col items-center px-4 py-6 sm:py-8 relative overflow-hidden">
+      <CyberBackground />
+
+      <div className="relative z-10 w-full max-w-lg flex flex-col">
+        {/* Frameless Cyberpunk HUD Top Nav */}
+        <div className="flex items-center justify-between pb-3">
           <button
             onClick={onBack}
-            className="flex items-center gap-1.5 text-sm text-slate-400 hover:text-white cursor-pointer"
+            className="flex items-center gap-1.5 text-sm font-semibold text-slate-300 hover:text-[#00F5D4] transition cursor-pointer"
           >
             <ArrowLeft className="w-4 h-4" />
             {lang === 'en' ? 'Back' : '返回'}
           </button>
-          <span className="inline-flex items-center gap-1.5 text-xs font-bold text-emerald-400 bg-emerald-500/15 border border-emerald-500/30 px-2.5 py-1 rounded-full">
+          <span className="inline-flex items-center gap-1.5 text-xs font-bold tracking-[0.18em] uppercase text-[#00F5D4]">
             <Wifi className="w-3.5 h-3.5" />
-            {lang === 'en' ? 'Online Multiplayer' : '跨手機連線對戰'}
+            {lang === 'en' ? 'ONLINE LOBBY' : '跨手機連線大廳'}
           </span>
         </div>
+        <div className="h-[1px] w-full bg-gradient-to-r from-[#00F5D4]/80 via-[#9B5DE5]/50 to-transparent mb-5" />
 
-        <h2 className="text-2xl font-bold text-white">
-          {lang === 'en' ? 'Play on Separate Phones' : '不同手機連線對戰'}
+        <h2 className="text-2xl sm:text-3xl font-black italic tracking-tight text-white">
+          {lang === 'en' ? 'ONLINE MULTIPLAYER' : '不同手機連線對戰'}
         </h2>
         <p className="text-xs text-slate-400 mt-1">
           {lang === 'en'
             ? 'Each player uses their own phone with private cards and missions.'
-            : '每位玩家用自己手機遊玩，手牌與目的地任務完全保密！'}
+            : '每位玩家用自己手機遊玩，手牌與目的地任務完全保密。'}
         </p>
 
-        {/* Player Profile */}
-        <div className="mt-5 space-y-3 bg-slate-950/70 border border-slate-800 rounded-xl p-4">
+        {/* Translucent Glass Profile Pod */}
+        <div
+          className="cyber-chamfer mt-5 space-y-3 bg-[#0B1325]/75 backdrop-blur-md border p-4 transition-all"
+          style={{
+            borderColor: `${factionHex}99`,
+            boxShadow: `0 0 18px ${factionHex}26`,
+          }}
+        >
           <div>
-            <label className="text-xs font-semibold text-slate-400 block mb-1">
+            <label className="text-[11px] font-bold uppercase tracking-wider text-[#00F5D4]/90 block mb-1">
               {lang === 'en' ? 'Your Name' : '你的名稱'}
             </label>
             <input
@@ -99,33 +111,49 @@ export const OnlineLobbyScreen: React.FC<OnlineLobbyScreenProps> = ({
               maxLength={16}
               value={name}
               onChange={(e) => handleNameChange(e.target.value)}
-              className="w-full px-3 py-2 rounded-lg bg-slate-900 border border-slate-700 text-white text-sm focus:outline-none focus:border-amber-400"
+              className="w-full px-3 py-2 rounded-md bg-[#070B14]/80 border border-slate-700 text-white text-sm focus:outline-none focus:border-[#00F5D4]"
               placeholder={lang === 'en' ? 'Enter name' : '輸入名稱'}
             />
           </div>
 
           <div>
-            <label className="text-xs font-semibold text-slate-400 block mb-1.5">
-              {lang === 'en' ? 'Train Color' : '列車顏色'}
+            <label className="text-[11px] font-bold uppercase tracking-wider text-[#00F5D4]/90 block mb-1.5">
+              {lang === 'en' ? 'Faction Color' : '列車陣營色'}
             </label>
-            <div className="flex items-center gap-2">
-              {PLAYER_COLORS.map((c) => (
-                <button
-                  key={c.id}
-                  onClick={() => handleColorPick(c.id)}
-                  className={`w-8 h-8 rounded-full border-2 transition cursor-pointer ${
-                    colorId === c.id ? 'border-white scale-110 ring-2 ring-amber-400' : 'border-transparent opacity-70 hover:opacity-100'
-                  }`}
-                  style={{ backgroundColor: c.hex }}
-                  title={c.name}
-                />
-              ))}
+            <div className="flex items-center gap-2.5">
+              {PLAYER_COLORS.map((c) => {
+                const selected = colorId === c.id;
+                return (
+                  <button
+                    key={c.id}
+                    onClick={() => handleColorPick(c.id)}
+                    className="relative flex items-center justify-center w-8 h-8 cursor-pointer transition-transform hover:scale-110"
+                    title={c.name}
+                  >
+                    {selected && (
+                      <span
+                        className="absolute inset-0 rounded-full animate-ping opacity-40"
+                        style={{ backgroundColor: c.hex }}
+                      />
+                    )}
+                    <span
+                      className={`cyber-hex block transition-all ${
+                        selected ? 'w-7 h-7 scale-110' : 'w-5 h-5 opacity-55 hover:opacity-95'
+                      }`}
+                      style={{
+                        backgroundColor: c.hex,
+                        boxShadow: selected ? `0 0 12px ${c.hex}` : 'none',
+                      }}
+                    />
+                  </button>
+                );
+              })}
             </div>
           </div>
         </div>
 
         {errorText && (
-          <div className="mt-4 p-3 rounded-xl bg-rose-500/15 border border-rose-500/40 text-xs text-rose-300 font-semibold">
+          <div className="mt-4 p-3 rounded-lg bg-rose-500/15 border border-rose-500/40 text-xs text-rose-300 font-semibold">
             {errorText}
           </div>
         )}
@@ -135,19 +163,19 @@ export const OnlineLobbyScreen: React.FC<OnlineLobbyScreenProps> = ({
             <button
               disabled={status === 'connecting'}
               onClick={() => onCreateRoom(name, colorId)}
-              className="w-full py-3.5 px-4 rounded-xl bg-gradient-to-r from-red-600 to-rose-500 hover:from-red-500 hover:to-rose-400 text-white font-bold text-sm shadow-lg flex items-center justify-center gap-2 cursor-pointer disabled:opacity-50"
+              className="cyber-chamfer w-full py-3.5 px-4 bg-[#00F5D4] hover:bg-[#38FFDF] active:scale-[0.97] text-[#070B14] font-black text-sm shadow-[0_0_22px_rgba(0,245,212,0.4)] flex items-center justify-center gap-2 cursor-pointer disabled:opacity-50 transition"
             >
               {status === 'connecting' ? (
                 <Loader2 className="w-4 h-4 animate-spin" />
               ) : (
                 <Users className="w-4 h-4" />
               )}
-              {lang === 'en' ? 'Create New Room (Host)' : '開設新房間（做房主）'}
+              {lang === 'en' ? 'CREATE ROOM (HOST)' : '開設新房間（做房主）'}
             </button>
 
             <div className="relative flex items-center justify-center">
               <div className="border-t border-slate-800 w-full" />
-              <span className="bg-slate-900 px-3 text-xs text-slate-500 shrink-0">
+              <span className="px-3 text-xs text-slate-500 shrink-0">
                 {lang === 'en' ? 'OR JOIN A ROOM' : '或加入朋友房間'}
               </span>
               <div className="border-t border-slate-800 w-full" />
@@ -161,14 +189,14 @@ export const OnlineLobbyScreen: React.FC<OnlineLobbyScreenProps> = ({
                 value={joinCode}
                 onChange={(e) => setJoinCode(e.target.value.toUpperCase())}
                 placeholder={lang === 'en' ? '4-digit code' : '輸入 4 位房間號碼'}
-                className="flex-1 px-3 py-2.5 rounded-xl bg-slate-950 border border-slate-700 text-white text-center font-mono text-base tracking-widest focus:outline-none focus:border-emerald-400"
+                className="flex-1 px-3 py-2.5 rounded-md bg-[#0B1325]/80 backdrop-blur-sm border border-slate-700 text-white text-center font-mono text-base tracking-widest focus:outline-none focus:border-[#FF6B00]"
               />
               <button
                 disabled={status === 'connecting' || joinCode.trim().length < 4}
                 onClick={() => onJoinRoom(joinCode, name, colorId)}
-                className="px-5 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-500 disabled:opacity-40 text-white font-bold text-sm cursor-pointer"
+                className="cyber-chamfer-sm px-6 py-2.5 bg-[#FF6B00] hover:bg-orange-400 disabled:opacity-40 text-[#070B14] font-black text-sm cursor-pointer transition"
               >
-                {lang === 'en' ? 'Join' : '加入'}
+                {lang === 'en' ? 'JOIN' : '加入'}
               </button>
             </div>
           </div>

@@ -131,3 +131,19 @@
   transform-origin: center;
   animation: spark-clash 3.4s ease-out infinite;
 }
+
+/* Hexagonal Energy Crystal Color Selector */
+.cyber-hex {
+  clip-path: polygon(50% 0%, 95% 25%, 95% 75%, 50% 100%, 5% 75%, 5% 25%);
+}
+
+.cyber-chamfer-sm {
+  clip-path: polygon(
+    7px 0%,
+    100% 0%,
+    100% calc(100% - 7px),
+    calc(100% - 7px) 100%,
+    0% 100%,
+    0% 7px
+  );
+}
