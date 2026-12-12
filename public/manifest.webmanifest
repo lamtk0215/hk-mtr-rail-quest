@@ -1,0 +1,25 @@
+{
+  "name": "HK MTR Rail Quest – 香港地鐵大冒險",
+  "short_name": "HK MTR Quest",
+  "description": "Multiplayer Hong Kong MTR Railway Board Game",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "any",
+  "background_color": "#020617",
+  "theme_color": "#0f172a",
+  "icons": [
+    {
+      "src": "./icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any maskable"
+    },
+    {
+      "src": "./icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any maskable"
+    }
+  ]
+}
