@@ -156,9 +156,9 @@ export const GameBoard: React.FC<GameBoardProps> = ({
 
   return (
     <div className="w-screen h-dvh overflow-hidden bg-[#101827] text-[#F8FAFC] flex flex-col">
-      {/* Top Header Bar (Respects iPhone left/right safe areas in landscape) */}
+      {/* Top Header Bar (Respects iPhone left/right safe areas in landscape; never wraps in landscape) */}
       <header className="shrink-0 z-30 bg-[#1E293B] border-b border-slate-700/80 py-1.5 pl-[max(0.75rem,env(safe-area-inset-left))] pr-[max(0.75rem,env(safe-area-inset-right))]">
-        <div className="max-w-[1680px] landscape:max-w-none mx-auto flex flex-wrap items-center justify-between gap-2">
+        <div className="max-w-[1680px] landscape:max-w-none mx-auto flex flex-wrap landscape:flex-nowrap items-center justify-between gap-2">
           {/* Brand + Active Turn Indicator */}
           <div className="flex items-center gap-2.5">
             <span className="hidden sm:inline-flex items-center px-2 py-0.5 rounded-md bg-[#14B8A6]/15 border border-[#14B8A6]/40 text-[#14B8A6] text-xs font-extrabold tracking-wider">
