@@ -17,6 +17,8 @@ import {
   ROUTES,
   TRAIN_CARD_STYLES,
   ROUTE_POINTS_BY_LENGTH,
+  getCityLabel,
+  getCardLabel,
 } from '../data/usaMap';
 import { NBA_ROAD_TRIPS } from '../data/missionsAndEvents';
 import {
@@ -24,7 +26,6 @@ import {
   getValidColorsForRoute,
   getRouteEffectiveCost,
   getPlayerLiveScore,
-  getCityDisplayName,
 } from '../engine/gameLogic';
 import { USAMap } from './USAMap';
 
@@ -90,6 +91,7 @@ export const GameBoard: React.FC<GameBoardProps> = ({
   const currentPlayer =
     (localPlayerId ? game.players.find((p) => p.id === localPlayerId) : undefined) ??
     activePlayer;
+  const getCityDisplayName = (id: string) => getCityLabel(id, lang);
   const canStartAction = isMyTurn && game.turnState === 'choosing';
   const isDrawingSecond = isMyTurn && game.turnState === 'drawing_second';
 
@@ -474,11 +476,13 @@ export const GameBoard: React.FC<GameBoardProps> = ({
                 <div>
                   <div className="flex items-center justify-between mb-1.5">
                     <h3 className="text-[11px] font-bold uppercase tracking-wider text-slate-400">
-                      車票牌面 (餘 {game.trainDeck.length})
+                      {lang === 'en'
+                        ? `Card Market (${game.trainDeck.length} left)`
+                        : `車票牌面 (餘 ${game.trainDeck.length})`}
                     </h3>
                     {isDrawingSecond && (
                       <span className="text-[11px] font-bold text-amber-400">
-                        再抽 1 張
+                        {lang === 'en' ? 'Pick 1 more' : '再抽 1 張'}
                       </span>
                     )}
                   </div>
@@ -511,9 +515,15 @@ export const GameBoard: React.FC<GameBoardProps> = ({
                               : 'hover:scale-[1.03] cursor-pointer'
                           }`}
                         >
-                          <span>{card === 'wild' ? '★ 萬能' : style.label.split(' ')[0]}</span>
+                          <span>
+                            {card === 'wild'
+                              ? lang === 'en' ? '★ Wild' : '★ 萬能'
+                              : getCardLabel(card, lang)}
+                          </span>
                           {card === 'wild' && (
-                            <span className="text-[9px] opacity-80">全回合</span>
+                            <span className="text-[9px] opacity-80">
+                              {lang === 'en' ? 'Full Turn' : '全回合'}
+                            </span>
                           )}
                         </button>
                       );
@@ -532,8 +542,10 @@ export const GameBoard: React.FC<GameBoardProps> = ({
                           : 'border-slate-600 hover:border-amber-400'
                       }`}
                     >
-                      <span>牌庫</span>
-                      <span className="text-[9px] text-slate-400">盲抽</span>
+                      <span>{lang === 'en' ? 'Deck' : '牌庫'}</span>
+                      <span className="text-[9px] text-slate-400">
+                        {lang === 'en' ? 'Mystery' : '盲抽'}
+                      </span>
                     </button>
                   </div>
 
@@ -541,10 +553,10 @@ export const GameBoard: React.FC<GameBoardProps> = ({
                   {pendingDrawChoice && (
                     <div className="mt-2 p-2 rounded-xl bg-amber-500/15 border border-amber-400/50 flex items-center justify-between gap-2">
                       <span className="text-[11px] font-bold text-amber-200 truncate">
-                        已選：
+                        {lang === 'en' ? 'Selected: ' : '已選：'}
                         {pendingDrawChoice.type === 'deck'
-                          ? '牌庫盲抽'
-                          : TRAIN_CARD_STYLES[pendingDrawChoice.card].label}
+                          ? lang === 'en' ? 'Deck' : '牌庫盲抽'
+                          : getCardLabel(pendingDrawChoice.card, lang)}
                       </span>
                       <div className="flex items-center gap-1.5 shrink-0">
                         <button
@@ -558,13 +570,13 @@ export const GameBoard: React.FC<GameBoardProps> = ({
                           }}
                           className="px-2.5 py-1 rounded-lg bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-bold text-xs cursor-pointer"
                         >
-                          ✓ 確認
+                          {lang === 'en' ? '✓ Confirm' : '✓ 確認'}
                         </button>
                         <button
                           onClick={() => setPendingDrawChoice(null)}
                           className="px-2 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-300 text-xs cursor-pointer"
                         >
-                          取消
+                          {lang === 'en' ? 'Cancel' : '取消'}
                         </button>
                       </div>
                     </div>
@@ -576,27 +588,27 @@ export const GameBoard: React.FC<GameBoardProps> = ({
                   <button
                     disabled={!canStartAction || game.missionDeck.length === 0}
                     onClick={onStartDrawMissions}
-                    className={`flex items-center justify-center gap-1.5 py-2.5 px-3 rounded-xl border text-xs font-bold transition ${
+                    className={`flex items-center justify-center gap-1.5 py-2.5 px-2 rounded-xl border text-xs font-bold transition ${
                       canStartAction && game.missionDeck.length > 0
                         ? 'bg-slate-800 hover:bg-slate-700 border-slate-700 text-white cursor-pointer'
                         : 'bg-slate-950 border-slate-800 text-slate-600 cursor-not-allowed'
                     }`}
                   >
-                    <Ticket className="w-4 h-4 text-emerald-400" />
-                    Draw Missions
+                    <Ticket className="w-4 h-4 text-emerald-400 shrink-0" />
+                    {lang === 'en' ? 'Missions' : '抽任務'}
                   </button>
 
                   <button
                     disabled={!canStartAction}
                     onClick={onDrawEvent}
-                    className={`flex items-center justify-center gap-1.5 py-2.5 px-3 rounded-xl border text-xs font-bold transition ${
+                    className={`flex items-center justify-center gap-1.5 py-2.5 px-2 rounded-xl border text-xs font-bold transition ${
                       canStartAction
                         ? 'bg-indigo-600/20 hover:bg-indigo-600/30 border-indigo-500/40 text-indigo-200 cursor-pointer'
                         : 'bg-slate-950 border-slate-800 text-slate-600 cursor-not-allowed'
                     }`}
                   >
-                    <Sparkles className="w-4 h-4 text-amber-400" />
-                    港鐵事件卡 MTR Event
+                    <Sparkles className="w-4 h-4 text-indigo-400 shrink-0" />
+                    {lang === 'en' ? 'Event Card' : '港鐵事件卡'}
                   </button>
                 </div>
 

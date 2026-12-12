@@ -8,6 +8,7 @@ import {
   CITY_MAP,
   ROUTES,
   ROUTE_COLOR_HEX,
+  getCityLabel,
 } from '../data/usaMap';
 import { City, Route, Player } from '../types/game';
 import { canClaimRoute } from '../engine/gameLogic';
@@ -286,15 +287,17 @@ export const USAMap: React.FC<USAMapProps> = ({
         <div className="absolute top-3 left-3 z-20 bg-slate-900/95 backdrop-blur border border-red-500/40 rounded-lg px-3 py-2 text-xs shadow-xl pointer-events-none max-w-[260px]">
           <div className="font-bold text-white flex items-center gap-1.5">
             {hoveredCity.isNBA && <span className="text-red-400">🚇</span>}
-            {hoveredCity.name} ({hoveredCity.state})
+            {getCityLabel(hoveredCity, lang)}
           </div>
           {hoveredCity.isNBA && hoveredCity.teams && (
             <div className="text-amber-300 font-medium mt-0.5">
-              路線: {hoveredCity.teams.join(' / ')}
+              {lang === 'en' ? 'Interchange Hub' : `轉車路線：${hoveredCity.teams.join(' / ')}`}
             </div>
           )}
           {!hoveredCity.isNBA && (
-            <div className="text-slate-400 mt-0.5">港鐵車站 MTR Station</div>
+            <div className="text-slate-400 mt-0.5">
+              {lang === 'en' ? 'MTR Station' : '港鐵車站'}
+            </div>
           )}
         </div>
       )}
@@ -362,7 +365,7 @@ export const USAMap: React.FC<USAMapProps> = ({
             letterSpacing="4"
             opacity="0.6"
           >
-            HK MTR RAIL QUEST • 香港地鐵大冒險
+            {lang === 'en' ? 'HK MTR RAIL QUEST' : '香港地鐵大冒險'}
           </text>
 
           {/* Railway Routes */}

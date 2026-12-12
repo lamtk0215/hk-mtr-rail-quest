@@ -184,3 +184,21 @@ export const ROUTE_COLOR_HEX: Record<RouteColor, string> = {
   white: '#53B7E8',   // 東鐵線 East Rail Line
   gray: '#00888A',    // 機場快線 Airport Express (Any Color)
 };
+
+export function getCityLabel(cityOrId: City | string | undefined, lang: 'zh' | 'en'): string {
+  const city = typeof cityOrId === 'string' ? CITY_MAP[cityOrId] : cityOrId;
+  if (!city) return typeof cityOrId === 'string' ? cityOrId : '';
+  if (lang === 'en') {
+    const parts = city.name.split(' ');
+    return parts.length > 1 ? parts.slice(1).join(' ') : city.name;
+  }
+  return city.shortName ?? city.name.split(' ')[0];
+}
+
+export function getCardLabel(color: TrainColor, lang: 'zh' | 'en'): string {
+  const raw = TRAIN_CARD_STYLES[color]?.label ?? color;
+  const parts = raw.split(' ');
+  if (lang === 'en') return parts[1] ?? raw;
+  return parts[0] ?? raw;
+}
+
