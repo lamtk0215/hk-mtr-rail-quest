@@ -1,5 +1,5 @@
 import React from 'react';
-import { Train, Play, BookOpen, Trophy, RotateCcw, MapPin } from 'lucide-react';
+import { Train, Play, BookOpen, Trophy, RotateCcw, MapPin, Wifi } from 'lucide-react';
 
 interface HomeScreenProps {
   hasSavedGame: boolean;
@@ -7,6 +7,7 @@ interface HomeScreenProps {
   onToggleLang: () => void;
   onContinueGame: () => void;
   onNewGame: () => void;
+  onOpenOnline: () => void;
   onOpenHowToPlay: () => void;
   onOpenHistory: () => void;
 }
@@ -17,6 +18,7 @@ export const HomeScreen: React.FC<HomeScreenProps> = ({
   onToggleLang,
   onContinueGame,
   onNewGame,
+  onOpenOnline,
   onOpenHowToPlay,
   onOpenHistory,
 }) => {
@@ -54,15 +56,15 @@ export const HomeScreen: React.FC<HomeScreenProps> = ({
           <div className="mt-6 grid grid-cols-3 gap-2 w-full text-center">
             <div className="bg-slate-950/70 border border-slate-800 rounded-xl p-2.5">
               <div className="text-lg font-bold text-red-400">19</div>
-              <div className="text-[11px] text-slate-400">轉車樞紐站</div>
+              <div className="text-[11px] text-slate-400">{lang === 'en' ? 'Interchanges' : '轉車樞紐站'}</div>
             </div>
             <div className="bg-slate-950/70 border border-slate-800 rounded-xl p-2.5">
               <div className="text-lg font-bold text-sky-400">2–5</div>
-              <div className="text-[11px] text-slate-400">位玩家對戰</div>
+              <div className="text-[11px] text-slate-400">{lang === 'en' ? 'Players' : '位玩家對戰'}</div>
             </div>
             <div className="bg-slate-950/70 border border-slate-800 rounded-xl p-2.5">
               <div className="text-lg font-bold text-amber-400">6</div>
-              <div className="text-[11px] text-slate-400">地鐵路線挑戰</div>
+              <div className="text-[11px] text-slate-400">{lang === 'en' ? 'Line Challenges' : '地鐵路線挑戰'}</div>
             </div>
           </div>
 
@@ -73,16 +75,24 @@ export const HomeScreen: React.FC<HomeScreenProps> = ({
                 className="w-full flex items-center justify-center gap-2.5 py-3.5 px-5 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white font-semibold shadow-lg shadow-emerald-900/30 transition cursor-pointer"
               >
                 <RotateCcw className="w-5 h-5" />
-                繼續上次遊戲 Continue
+                {lang === 'en' ? 'Continue Saved Game' : '繼續上次遊戲'}
               </button>
             )}
+
+            <button
+              onClick={onOpenOnline}
+              className="w-full flex items-center justify-center gap-2.5 py-3.5 px-5 rounded-xl bg-gradient-to-r from-emerald-600 to-teal-500 hover:from-emerald-500 hover:to-teal-400 text-white font-bold shadow-lg shadow-emerald-900/30 transition cursor-pointer"
+            >
+              <Wifi className="w-5 h-5" />
+              {lang === 'en' ? 'Online Multiplayer (Separate Phones)' : '跨手機連線對戰 Online'}
+            </button>
 
             <button
               onClick={onNewGame}
               className="w-full flex items-center justify-center gap-2.5 py-3.5 px-5 rounded-xl bg-gradient-to-r from-red-600 to-rose-500 hover:from-red-500 hover:to-rose-400 text-white font-bold shadow-lg shadow-red-900/30 transition cursor-pointer"
             >
               <Play className="w-5 h-5 fill-current" />
-              開始新遊戲 New Game
+              {lang === 'en' ? 'Pass & Play (Same Phone)' : '同機多人對戰 Pass & Play'}
             </button>
 
             <div className="grid grid-cols-2 gap-3">

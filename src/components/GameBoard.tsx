@@ -32,6 +32,8 @@ interface GameBoardProps {
   game: GameState;
   lang: 'zh' | 'en';
   onToggleLang: () => void;
+  localPlayerId?: string;
+  roomCode?: string;
   onDrawFaceUp: (index: number) => void;
   onDrawDeck: () => void;
   onClaimRoute: (routeId: string, chosenColor?: TrainColor) => void;
@@ -60,6 +62,8 @@ export const GameBoard: React.FC<GameBoardProps> = ({
   game,
   lang,
   onToggleLang,
+  localPlayerId,
+  roomCode,
   onDrawFaceUp,
   onDrawDeck,
   onClaimRoute,
@@ -80,9 +84,14 @@ export const GameBoard: React.FC<GameBoardProps> = ({
     { type: 'faceUp'; index: number; card: TrainColor } | { type: 'deck' } | null
   >(null);
 
-  const currentPlayer = game.players[game.currentPlayerIndex];
-  const canStartAction = game.turnState === 'choosing';
-  const isDrawingSecond = game.turnState === 'drawing_second';
+  const activePlayer = game.players[game.currentPlayerIndex];
+  const isMyTurn = !localPlayerId || activePlayer.id === localPlayerId;
+  // In online mode, always display THIS player's own private hand & missions
+  const currentPlayer =
+    (localPlayerId ? game.players.find((p) => p.id === localPlayerId) : undefined) ??
+    activePlayer;
+  const canStartAction = isMyTurn && game.turnState === 'choosing';
+  const isDrawingSecond = isMyTurn && game.turnState === 'drawing_second';
 
   const handCounts = useMemo(() => {
     const counts: Record<TrainColor, number> = {
@@ -147,16 +156,26 @@ export const GameBoard: React.FC<GameBoardProps> = ({
           <div className="flex items-center gap-2">
             <span
               className="w-3.5 h-3.5 rounded-full ring-2 ring-white/40 shrink-0"
-              style={{ backgroundColor: currentPlayer.colorHex }}
+              style={{ backgroundColor: activePlayer.colorHex }}
             />
             <div>
-              <div className="flex items-center gap-2">
+              <div className="flex items-center gap-1.5 flex-wrap">
                 <span className="font-bold text-white text-sm sm:text-base">
-                  {lang === 'en' ? `${currentPlayer.name}'s Turn` : `${currentPlayer.name} 的回合`}
+                  {lang === 'en' ? `${activePlayer.name}'s Turn` : `${activePlayer.name} 的回合`}
                 </span>
                 <span className="text-[11px] px-2 py-0.5 rounded-full bg-slate-800 text-slate-300 font-medium">
                   {lang === 'en' ? `Turn ${game.turnNumber}` : `第 ${game.turnNumber} 回合`}
                 </span>
+                {roomCode && (
+                  <span className="text-[10px] px-2 py-0.5 rounded-full bg-emerald-500/15 text-emerald-300 border border-emerald-500/30 font-mono font-bold">
+                    #{roomCode}
+                  </span>
+                )}
+                {!isMyTurn && (
+                  <span className="text-[10px] px-2 py-0.5 rounded-full bg-amber-500/20 text-amber-300 border border-amber-500/40 font-bold">
+                    {lang === 'en' ? 'Waiting...' : '等待對手...'}
+                  </span>
+                )}
                 {game.finalRoundTurnsLeft !== null && (
                   <span className="text-[11px] px-2 py-0.5 rounded-full bg-rose-500/20 text-rose-300 border border-rose-500/40 font-bold animate-pulse">
                     {lang === 'en'
@@ -467,7 +486,7 @@ export const GameBoard: React.FC<GameBoardProps> = ({
                   <div className="grid grid-cols-3 gap-1.5">
                     {game.faceUpCards.map((card, idx) => {
                       const style = TRAIN_CARD_STYLES[card];
-                      const disabled = isDrawingSecond && card === 'wild';
+                      const disabled = !isMyTurn || (isDrawingSecond && card === 'wild');
                       const isPicked =
                         pendingDrawChoice?.type === 'faceUp' &&
                         pendingDrawChoice.index === idx;
@@ -506,7 +525,7 @@ export const GameBoard: React.FC<GameBoardProps> = ({
                           pendingDrawChoice?.type === 'deck' ? null : { type: 'deck' }
                         )
                       }
-                      disabled={game.trainDeck.length === 0 && game.trainDiscard.length === 0}
+                      disabled={!isMyTurn || (game.trainDeck.length === 0 && game.trainDiscard.length === 0)}
                       className={`py-2.5 px-1.5 rounded-xl border-2 border-dashed bg-slate-950 text-slate-200 font-bold text-[11px] transition flex flex-col items-center justify-center cursor-pointer ${
                         pendingDrawChoice?.type === 'deck'
                           ? 'border-amber-400 ring-2 ring-amber-300'
@@ -763,8 +782,8 @@ export const GameBoard: React.FC<GameBoardProps> = ({
         )}
       </main>
 
-      {/* Mission Selection Modal */}
-      {game.turnState === 'picking_missions' && (
+      {/* Mission Selection Modal (only for the player taking their turn) */}
+      {isMyTurn && game.turnState === 'picking_missions' && (
         <div className="fixed inset-0 z-50 bg-slate-950/85 backdrop-blur-sm flex items-center justify-center p-4">
           <div className="bg-slate-900 border border-slate-700 rounded-2xl max-w-md w-full p-6 shadow-2xl">
             <h3 className="text-xl font-bold text-white uppercase">
