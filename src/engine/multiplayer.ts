@@ -6,6 +6,7 @@ export interface LobbyPlayer {
   name: string;
   colorId: string;
   isHost: boolean;
+  isBot?: boolean;
 }
 
 export type RemoteGameAction =
@@ -214,6 +215,25 @@ export class MultiplayerClient {
     } else if (this.hostConn?.open) {
       this.hostConn.send({ kind: 'GAME_ACTION', action } as NetMessage);
     }
+  }
+
+  addBot(colorId: string, name?: string) {
+    if (!this.isHost || this.lobbyPlayers.length >= 5) return;
+    const botNum = this.lobbyPlayers.filter((p) => p.isBot).length + 1;
+    this.lobbyPlayers.push({
+      peerId: `bot-${Date.now()}-${botNum}`,
+      name: name ?? `🤖 電腦 ${botNum}`,
+      colorId,
+      isHost: false,
+      isBot: true,
+    });
+    this.broadcastLobby();
+  }
+
+  removeBot(botPeerId: string) {
+    if (!this.isHost) return;
+    this.lobbyPlayers = this.lobbyPlayers.filter((p) => p.peerId !== botPeerId);
+    this.broadcastLobby();
   }
 
   getLobbyPlayers(): LobbyPlayer[] {

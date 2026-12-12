@@ -80,6 +80,7 @@ export interface Player {
   name: string;
   colorId: string;
   colorHex: string;
+  isBot?: boolean;
   trainsRemaining: number;
   hand: TrainColor[];
   missions: DestinationMission[];

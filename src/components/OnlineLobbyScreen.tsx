@@ -15,6 +15,8 @@ interface OnlineLobbyScreenProps {
   onCreateRoom: (name: string, colorId: string) => void;
   onJoinRoom: (code: string, name: string, colorId: string) => void;
   onUpdateProfile: (name: string, colorId: string) => void;
+  onAddBot: () => void;
+  onRemoveBot: (botPeerId: string) => void;
   onStartOnlineGame: () => void;
   onBack: () => void;
 }
@@ -31,6 +33,8 @@ export const OnlineLobbyScreen: React.FC<OnlineLobbyScreenProps> = ({
   onCreateRoom,
   onJoinRoom,
   onUpdateProfile,
+  onAddBot,
+  onRemoveBot,
   onStartOnlineGame,
   onBack,
 }) => {
@@ -191,10 +195,20 @@ export const OnlineLobbyScreen: React.FC<OnlineLobbyScreenProps> = ({
 
             {/* Connected Players List */}
             <div>
-              <div className="text-xs font-bold text-slate-400 mb-2">
-                {lang === 'en'
-                  ? `Connected Players (${lobbyPlayers.length}/5)`
-                  : `已連線玩家 (${lobbyPlayers.length}/5)`}
+              <div className="flex items-center justify-between mb-2">
+                <div className="text-xs font-bold text-slate-400">
+                  {lang === 'en'
+                    ? `Connected Players (${lobbyPlayers.length}/5)`
+                    : `已連線玩家 (${lobbyPlayers.length}/5)`}
+                </div>
+                {isHost && lobbyPlayers.length < 5 && (
+                  <button
+                    onClick={onAddBot}
+                    className="px-2.5 py-1 rounded-lg bg-indigo-500/20 hover:bg-indigo-500/30 border border-indigo-400/40 text-indigo-300 text-xs font-bold cursor-pointer transition"
+                  >
+                    + {lang === 'en' ? 'Add CPU' : '加入電腦'}
+                  </button>
+                )}
               </div>
               <div className="space-y-1.5">
                 {lobbyPlayers.map((p) => {
@@ -213,11 +227,21 @@ export const OnlineLobbyScreen: React.FC<OnlineLobbyScreenProps> = ({
                           </span>
                         )}
                       </div>
-                      {p.isHost && (
-                        <span className="text-[11px] font-bold text-amber-400">
-                          {lang === 'en' ? 'Host' : '房主'}
-                        </span>
-                      )}
+                      <div className="flex items-center gap-2">
+                        {p.isHost && (
+                          <span className="text-[11px] font-bold text-amber-400">
+                            {lang === 'en' ? 'Host' : '房主'}
+                          </span>
+                        )}
+                        {isHost && p.isBot && (
+                          <button
+                            onClick={() => onRemoveBot(p.peerId)}
+                            className="text-xs px-2 py-0.5 rounded bg-rose-500/20 hover:bg-rose-500/30 text-rose-300 font-bold cursor-pointer"
+                          >
+                            ×
+                          </button>
+                        )}
+                      </div>
                     </div>
                   );
                 })}

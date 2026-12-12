@@ -106,6 +106,7 @@ function addLog(
 export interface PlayerSetupInput {
   name: string;
   colorId: string;
+  isBot?: boolean;
 }
 
 export function createNewGame(playersInput: PlayerSetupInput[]): GameState {
@@ -125,9 +126,10 @@ export function createNewGame(playersInput: PlayerSetupInput[]): GameState {
 
     return {
       id: `p-${idx + 1}-${uid()}`,
-      name: p.name.trim() || `Player ${idx + 1}`,
+      name: p.name.trim() || (p.isBot ? `CPU ${idx + 1}` : `Player ${idx + 1}`),
       colorId: colorObj.id,
       colorHex: colorObj.hex,
+      isBot: Boolean(p.isBot),
       trainsRemaining: STARTING_TRAINS,
       hand: handRes.drawn,
       missions,
@@ -729,4 +731,104 @@ export function calculateFinalScores(state: GameState): FinalPlayerScore[] {
 export function getCityDisplayName(cityId: string): string {
   const c = CITIES.find((x) => x.id === cityId);
   return c ? c.shortName ?? c.name : cityId;
+}
+
+export type BotDecision =
+  | { type: 'draw_face_up'; index: number }
+  | { type: 'draw_deck' }
+  | { type: 'claim_route'; routeId: string; color?: TrainColor }
+  | { type: 'confirm_missions'; ids: string[] }
+  | { type: 'draw_event' };
+
+/**
+ * Smart CPU / AI decision engine for a single step of a bot's turn.
+ */
+export function computeBotAction(game: GameState): BotDecision {
+  const player = game.players[game.currentPlayerIndex];
+
+  if (game.turnState === 'picking_missions' && game.pendingMissions.length > 0) {
+    const sorted = [...game.pendingMissions].sort((a, b) => a.points - b.points);
+    return { type: 'confirm_missions', ids: [sorted[0].id] };
+  }
+
+  // Count non-wild colors in hand
+  const handCounts: Partial<Record<TrainColor, number>> = {};
+  for (const c of player.hand) {
+    handCounts[c] = (handCounts[c] ?? 0) + 1;
+  }
+
+  if (game.turnState === 'drawing_second') {
+    // Pick best non-wild face-up card matching what we already hold
+    let bestIdx = -1;
+    let bestScore = -1;
+    game.faceUpCards.forEach((card, idx) => {
+      if (card === 'wild') return;
+      const score = (handCounts[card] ?? 0) + 1;
+      if (score > bestScore) {
+        bestScore = score;
+        bestIdx = idx;
+      }
+    });
+    if (bestIdx >= 0 && bestScore >= 2) {
+      return { type: 'draw_face_up', index: bestIdx };
+    }
+    return { type: 'draw_deck' };
+  }
+
+  // Main turn ('choosing'): try to claim the best claimable route first
+  const claimable = ROUTES.filter((r) => canClaimRoute(player, r, game.claimedRoutes));
+  if (claimable.length > 0) {
+    const missionCities = new Set<string>();
+    for (const m of player.missions) {
+      if (!player.completedMissionIds.includes(m.id)) {
+        missionCities.add(m.from);
+        missionCities.add(m.to);
+      }
+    }
+
+    let bestRoute = claimable[0];
+    let bestScore = -1;
+    for (const r of claimable) {
+      let score = (ROUTE_POINTS_BY_LENGTH[r.length] ?? r.length) * 2;
+      if (CITY_MAP[r.from]?.isNBA) score += 2;
+      if (CITY_MAP[r.to]?.isNBA) score += 2;
+      if (missionCities.has(r.from) || missionCities.has(r.to)) score += 6;
+      if (score > bestScore) {
+        bestScore = score;
+        bestRoute = r;
+      }
+    }
+    const validColors = getValidColorsForRoute(player, bestRoute);
+    return {
+      type: 'claim_route',
+      routeId: bestRoute.id,
+      color: validColors[0],
+    };
+  }
+
+  // Occasionally draw an MTR Event Card if available and no active event
+  if (!player.activeEvent && game.eventDeck.length > 0 && Math.random() < 0.12) {
+    return { type: 'draw_event' };
+  }
+
+  // Otherwise draw a useful face-up card or from deck
+  const wildIdx = game.faceUpCards.findIndex((c) => c === 'wild');
+  if (wildIdx >= 0 && Math.random() < 0.35) {
+    return { type: 'draw_face_up', index: wildIdx };
+  }
+
+  let bestIdx = -1;
+  let bestScore = -1;
+  game.faceUpCards.forEach((card, idx) => {
+    if (card === 'wild') return;
+    const score = (handCounts[card] ?? 0) + 1;
+    if (score > bestScore) {
+      bestScore = score;
+      bestIdx = idx;
+    }
+  });
+  if (bestIdx >= 0 && (bestScore >= 2 || Math.random() < 0.6)) {
+    return { type: 'draw_face_up', index: bestIdx };
+  }
+  return { type: 'draw_deck' };
 }

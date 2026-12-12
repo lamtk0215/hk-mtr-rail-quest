@@ -3,7 +3,6 @@ import { ZoomIn, ZoomOut, RotateCcw, Maximize2, Minimize2 } from 'lucide-react';
 import {
   MAP_WIDTH,
   MAP_HEIGHT,
-  USA_OUTLINE_PATH,
   CITIES,
   CITY_MAP,
   ROUTES,
@@ -215,7 +214,7 @@ export const USAMap: React.FC<USAMapProps> = ({
   };
 
   return (
-    <div className="relative w-full h-full bg-slate-950 rounded-xl border border-slate-800 overflow-hidden select-none">
+    <div className="relative w-full h-full bg-slate-950 overflow-hidden select-none">
       {/* Zoom & Fullscreen Controls */}
       <div className="absolute top-2.5 right-2.5 z-20 flex items-center gap-1 bg-slate-900/90 backdrop-blur border border-slate-700/80 rounded-lg p-1 shadow-lg">
         <button
@@ -346,13 +345,14 @@ export const USAMap: React.FC<USAMapProps> = ({
             ))}
           </g>
 
-          {/* USA Continent Silhouette */}
+          {/* Clean subtle Victoria Harbour water band (no harsh polygon outline) */}
           <path
-            d={USA_OUTLINE_PATH}
-            fill="url(#usaLand)"
-            stroke="#334155"
-            strokeWidth="2.5"
-            strokeLinejoin="round"
+            d="M 280,470 Q 480,488 640,486 T 980,492"
+            fill="none"
+            stroke="#0c4a6e"
+            strokeWidth="36"
+            strokeLinecap="round"
+            opacity="0.22"
           />
 
           {/* Decorative Watermark */}

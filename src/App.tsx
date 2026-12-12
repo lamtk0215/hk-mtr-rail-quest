@@ -9,8 +9,10 @@ import {
   confirmKeepMissions,
   drawEventCard,
   calculateFinalScores,
+  computeBotAction,
   PlayerSetupInput,
 } from './engine/gameLogic';
+import { PLAYER_COLORS } from './data/usaMap';
 import {
   loadCurrentGame,
   saveCurrentGame,
@@ -233,6 +235,7 @@ export default function App() {
     const setupInput: PlayerSetupInput[] = playersList.map((p) => ({
       name: p.name,
       colorId: p.colorId,
+      isBot: Boolean(p.isBot),
     }));
     const newGame = createNewGame(setupInput);
     const mapping: Record<string, string> = {};
@@ -246,6 +249,30 @@ export default function App() {
     setScreen('game');
     client.broadcastGameState(newGame, mapping);
   };
+
+  // Automatic CPU / AI turn runner (runs locally, or on Host in Online mode)
+  useEffect(() => {
+    if (screen !== 'game' || !game || game.isFinished) return;
+    const active = game.players[game.currentPlayerIndex];
+    if (!active?.isBot) return;
+    if (isOnline && !isHost) return;
+
+    const timer = setTimeout(() => {
+      const current = gameRef.current;
+      if (!current || current.isFinished) return;
+      const currActive = current.players[current.currentPlayerIndex];
+      if (!currActive?.isBot) return;
+      const decision = computeBotAction(current);
+      const next = applyActionToState(current, decision);
+      setGame(next);
+      if (isOnline) {
+        mpRef.current?.broadcastGameState(next, peerMapRef.current);
+      }
+      finalizeIfFinished(current, next);
+    }, 750);
+
+    return () => clearTimeout(timer);
+  }, [screen, game, isOnline, isHost, applyActionToState, finalizeIfFinished]);
 
   const handleLeaveOnline = () => {
     mpRef.current?.destroy();
@@ -312,6 +339,7 @@ export default function App() {
 
       {screen === 'setup' && (
         <SetupScreen
+          lang={lang}
           onBack={() => setScreen('home')}
           onStartGame={handleStartNewGame}
         />
@@ -330,6 +358,17 @@ export default function App() {
           onCreateRoom={handleCreateRoom}
           onJoinRoom={handleJoinRoom}
           onUpdateProfile={(n, c) => mpRef.current?.updateMyProfile(n, c)}
+          onAddBot={() => {
+            const used = new Set(lobbyPlayers.map((p) => p.colorId));
+            const nextColor =
+              PLAYER_COLORS.find((c) => !used.has(c.id))?.id ?? PLAYER_COLORS[0].id;
+            const botNum = lobbyPlayers.filter((p) => p.isBot).length + 1;
+            mpRef.current?.addBot(
+              nextColor,
+              lang === 'en' ? `🤖 CPU ${botNum}` : `🤖 電腦 ${botNum}`
+            );
+          }}
+          onRemoveBot={(id) => mpRef.current?.removeBot(id)}
           onStartOnlineGame={handleStartOnlineGame}
           onBack={handleLeaveOnline}
         />
