@@ -158,7 +158,7 @@ export const GameBoard: React.FC<GameBoardProps> = ({
           {/* Brand + Active Turn Indicator */}
           <div className="flex items-center gap-2.5">
             <span className="hidden sm:inline-flex items-center px-2 py-0.5 rounded-md bg-[#14B8A6]/15 border border-[#14B8A6]/40 text-[#14B8A6] text-xs font-extrabold tracking-wider">
-              MTR RUSH
+              METRO RUSH
             </span>
             <PlayerShapeIcon
               shape={getPlayerShape(game.currentPlayerIndex, activePlayer.shape)}
@@ -675,7 +675,7 @@ export const GameBoard: React.FC<GameBoardProps> = ({
                     }`}
                   >
                     <Sparkles className="w-4 h-4 text-indigo-400 shrink-0" />
-                    {lang === 'en' ? 'Event Card' : '港鐵事件卡'}
+                    {lang === 'en' ? 'Event Card' : '地鐵事件卡'}
                   </button>
                 </div>
 
@@ -763,7 +763,7 @@ export const GameBoard: React.FC<GameBoardProps> = ({
                 {/* NBA Road Trips */}
                 <div>
                   <h3 className="text-xs font-bold uppercase tracking-wider text-orange-400 mb-2">
-                    🚇 地鐵路線挑戰 MTR Line Challenges
+                    🚇 地鐵路線挑戰 METRO Line Challenges
                   </h3>
                   <div className="space-y-2">
                     {NBA_ROAD_TRIPS.map((rt) => {

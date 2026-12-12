@@ -385,11 +385,11 @@ export const USAMap: React.FC<USAMapProps> = ({
           <div className="text-[11px] text-slate-400 mt-0.5">
             {selectedCity.isNBA
               ? isEn
-                ? 'Major MTR Interchange Hub'
+                ? 'Major METRO Interchange Hub'
                 : `轉車樞紐：${selectedCity.teams?.join(' / ') ?? ''}`
               : isEn
-              ? 'MTR Station'
-              : '港鐵車站'}
+              ? 'METRO Station'
+              : '地鐵車站'}
           </div>
           {(playersByStation[selectedCity.id]?.length ?? 0) > 0 && (
             <div className="mt-2 pt-2 border-t border-slate-700/80 space-y-1">
@@ -470,10 +470,10 @@ export const USAMap: React.FC<USAMapProps> = ({
             letterSpacing="3"
             opacity="0.7"
           >
-            {isEn ? 'MTR RUSH • HONG KONG NETWORK' : 'MTR RUSH • 香港地鐵網絡'}
+            {isEn ? 'METRO RUSH • HONG KONG NETWORK' : 'METRO RUSH • 香港地鐵網絡'}
           </text>
 
-          {/* Layer 1: Railway Routes (Muted official MTR colors so player markers dominate) */}
+          {/* Layer 1: Railway Routes (Muted official METRO colors so player markers dominate) */}
           {ROUTES.map((route) => {
             const from = CITY_MAP[route.from];
             const to = CITY_MAP[route.to];
@@ -629,7 +629,7 @@ export const USAMap: React.FC<USAMapProps> = ({
                     <circle r="2.6" fill="#DC2626" />
                   </g>
                 ) : (
-                  /* Standard MTR Station Marker */
+                  /* Standard METRO Station Marker */
                   <circle
                     r="4.8"
                     fill="#ffffff"

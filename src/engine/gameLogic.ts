@@ -173,7 +173,7 @@ export function createNewGame(playersInput: PlayerSetupInput[]): GameState {
         id: uid(),
         playerName: 'Game',
         playerColor: '#f59e0b',
-        message: `HK MTR Rail Quest 香港地鐵大冒險開始 with ${players.length} players!`,
+        message: `METRO RUSH 香港地鐵大冒險開始 with ${players.length} players!`,
         timestamp: Date.now(),
       },
     ],
@@ -808,7 +808,7 @@ export function computeBotAction(game: GameState): BotDecision {
     };
   }
 
-  // Occasionally draw an MTR Event Card if available and no active event
+  // Occasionally draw an METRO Event Card if available and no active event
   if (!player.activeEvent && game.eventDeck.length > 0 && Math.random() < 0.12) {
     return { type: 'draw_event' };
   }

@@ -20,7 +20,7 @@ export const USA_OUTLINE_PATH = `
 `;
 
 /**
- * 35 Hong Kong MTR stations:
+ * 35 Hong Kong METRO stations:
  * 19 Major Interchange / Landmark Hubs (isNBA: true) + 16 Connecting Stations (isNBA: false)
  */
 export const CITIES: City[] = [

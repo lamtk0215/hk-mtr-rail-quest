@@ -13,6 +13,24 @@
   }
 }
 
+/* Hong Kong subway mosaic tile background */
+.hk-mosaic-bg {
+  background-color: #101827;
+  background-image:
+    linear-gradient(to right, rgba(148, 163, 184, 0.055) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(148, 163, 184, 0.055) 1px, transparent 1px);
+  background-size: 20px 20px;
+}
+
+/* Hong Kong Neon Sign Title Glow */
+.hk-neon-title {
+  text-shadow:
+    0 0 8px rgba(20, 184, 166, 0.65),
+    0 0 22px rgba(20, 184, 166, 0.35),
+    0 2px 0 rgba(15, 23, 42, 0.9);
+}
+
+/* Map player pulse ring */
 @keyframes mtr-pulse-ring {
   0% {
     transform: scale(0.95);
@@ -36,4 +54,52 @@
 
 .mtr-marker-move {
   transition: transform 420ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+/* Q-Version Train Clash Hero Animations */
+@keyframes train-clash-left {
+  0% { transform: translateX(-115px); }
+  32% { transform: translateX(0px); }
+  36% { transform: translateX(-4px) rotate(-1.2deg); }
+  41% { transform: translateX(1px) rotate(0.8deg); }
+  46% { transform: translateX(-2px) rotate(-0.5deg); }
+  52%, 82% { transform: translateX(0px) rotate(0deg); }
+  100% { transform: translateX(-115px); }
+}
+
+@keyframes train-clash-right {
+  0% { transform: translateX(115px); }
+  32% { transform: translateX(0px); }
+  36% { transform: translateX(4px) rotate(1.2deg); }
+  41% { transform: translateX(-1px) rotate(-0.8deg); }
+  46% { transform: translateX(2px) rotate(0.5deg); }
+  52%, 82% { transform: translateX(0px) rotate(0deg); }
+  100% { transform: translateX(115px); }
+}
+
+@keyframes spark-clash {
+  0%, 28% { opacity: 0; transform: scale(0.3); }
+  34% { opacity: 1; transform: scale(1.25) rotate(8deg); }
+  44% { opacity: 0.95; transform: scale(1.0) rotate(-6deg); }
+  56% { opacity: 1; transform: scale(1.15) rotate(4deg); }
+  72% { opacity: 0.85; transform: scale(0.95); }
+  84%, 100% { opacity: 0; transform: scale(0.3); }
+}
+
+.animate-train-left {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: train-clash-left 3.6s cubic-bezier(0.22, 1, 0.36, 1) infinite;
+}
+
+.animate-train-right {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: train-clash-right 3.6s cubic-bezier(0.22, 1, 0.36, 1) infinite;
+}
+
+.animate-spark-clash {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: spark-clash 3.6s ease-out infinite;
 }

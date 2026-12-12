@@ -26,7 +26,7 @@ export const ResultsScreen: React.FC<ResultsScreenProps> = ({
               <Trophy className="w-8 h-8" />
             </div>
             <div className="text-xs font-bold uppercase tracking-widest text-amber-400">
-              HK MTR Rail Quest 總冠軍 🚇
+              METRO RUSH 總冠軍 🚇
             </div>
             <h1 className="text-3xl sm:text-5xl font-bold text-white uppercase mt-1">
               {winner.name}
@@ -56,7 +56,7 @@ export const ResultsScreen: React.FC<ResultsScreenProps> = ({
                   <span className="text-lg font-bold text-white">{s.name}</span>
                   {s.nbaNetworkBonus > 0 && (
                     <span className="text-xs px-2 py-0.5 rounded-full bg-orange-500/20 text-orange-300 border border-orange-500/30 font-semibold">
-                      🚇 港鐵網絡之王 (+{s.nbaNetworkBonus})
+                      🚇 地鐵網絡之王 (+{s.nbaNetworkBonus})
                     </span>
                   )}
                 </div>

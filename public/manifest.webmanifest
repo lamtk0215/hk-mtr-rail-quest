@@ -1,7 +1,7 @@
 {
-  "name": "HK MTR Rail Quest – 香港地鐵大冒險",
-  "short_name": "HK MTR Quest",
-  "description": "Multiplayer Hong Kong MTR Railway Board Game",
+  "name": "METRO RUSH – 香港地鐵大冒險",
+  "short_name": "METRO RUSH",
+  "description": "Multiplayer Hong Kong METRO Railway Board Game",
   "start_url": "./",
   "scope": "./",
   "display": "standalone",
