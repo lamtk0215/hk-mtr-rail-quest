@@ -25,7 +25,7 @@ export function loadCurrentGame(): GameState | null {
     }
     parsed.players = parsed.players.map((p) => ({
       ...p,
-      isBot: Boolean(p.isBot || /^(🤖\s*)?(電腦|CPU)\b/i.test(p.name.trim())),
+      isBot: Boolean(p.isBot || /^(🤖\s*)?(電腦|CPU)/i.test(p.name.trim())),
     }));
     return parsed;
   } catch {
