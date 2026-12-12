@@ -28,6 +28,7 @@ import {
   getPlayerLiveScore,
 } from '../engine/gameLogic';
 import { USAMap } from './USAMap';
+import { PlayerShapeIcon, getPlayerShape } from './PlayerShapeIcon';
 
 interface GameBoardProps {
   game: GameState;
@@ -150,99 +151,98 @@ export const GameBoard: React.FC<GameBoardProps> = ({
     canClaimRoute(currentPlayer, selectedRoute, game.claimedRoutes);
 
   return (
-    <div className="h-dvh overflow-hidden bg-slate-950 text-slate-100 flex flex-col">
+    <div className="h-dvh overflow-hidden bg-[#101827] text-[#F8FAFC] flex flex-col">
       {/* Top Header Bar */}
-      <header className="shrink-0 z-30 bg-slate-900/95 backdrop-blur border-b border-slate-800 px-3 sm:px-4 py-1.5">
-        <div className="max-w-[1600px] mx-auto flex flex-wrap items-center justify-between gap-2">
-          {/* Current Turn Indicator */}
-          <div className="flex items-center gap-2">
-            <span
-              className="w-3.5 h-3.5 rounded-full ring-2 ring-white/40 shrink-0"
-              style={{ backgroundColor: activePlayer.colorHex }}
+      <header className="shrink-0 z-30 bg-[#1E293B] border-b border-slate-700/80 px-3 sm:px-4 py-1.5">
+        <div className="max-w-[1680px] mx-auto flex flex-wrap items-center justify-between gap-2">
+          {/* Brand + Active Turn Indicator */}
+          <div className="flex items-center gap-2.5">
+            <span className="hidden sm:inline-flex items-center px-2 py-0.5 rounded-md bg-[#14B8A6]/15 border border-[#14B8A6]/40 text-[#14B8A6] text-xs font-extrabold tracking-wider">
+              MTR RUSH
+            </span>
+            <PlayerShapeIcon
+              shape={getPlayerShape(game.currentPlayerIndex, activePlayer.shape)}
+              color={activePlayer.colorHex}
+              size={18}
             />
-            <div>
-              <div className="flex items-center gap-1.5 flex-wrap">
-                <span className="font-bold text-white text-sm sm:text-base">
-                  {lang === 'en' ? `${activePlayer.name}'s Turn` : `${activePlayer.name} 的回合`}
+            <div className="flex items-center gap-1.5 flex-wrap">
+              <span className="font-bold text-white text-sm sm:text-base">
+                {lang === 'en' ? `${activePlayer.name}'s Turn` : `${activePlayer.name} 的回合`}
+              </span>
+              <span className="text-[11px] px-2 py-0.5 rounded-full bg-[#263449] text-slate-300 font-semibold">
+                {lang === 'en' ? `Turn ${game.turnNumber}` : `第 ${game.turnNumber} 回合`}
+              </span>
+              {roomCode && (
+                <span className="text-[10px] px-2 py-0.5 rounded-full bg-[#14B8A6]/15 text-[#14B8A6] border border-[#14B8A6]/40 font-mono font-bold">
+                  #{roomCode}
                 </span>
-                <span className="text-[11px] px-2 py-0.5 rounded-full bg-slate-800 text-slate-300 font-medium">
-                  {lang === 'en' ? `Turn ${game.turnNumber}` : `第 ${game.turnNumber} 回合`}
+              )}
+              {!isMyTurn && (
+                <span className="text-[10px] px-2 py-0.5 rounded-full bg-amber-500/20 text-amber-300 border border-amber-500/40 font-bold">
+                  {lang === 'en' ? 'Waiting...' : '等待對手...'}
                 </span>
-                {roomCode && (
-                  <span className="text-[10px] px-2 py-0.5 rounded-full bg-emerald-500/15 text-emerald-300 border border-emerald-500/30 font-mono font-bold">
-                    #{roomCode}
-                  </span>
-                )}
-                {!isMyTurn && (
-                  <span className="text-[10px] px-2 py-0.5 rounded-full bg-amber-500/20 text-amber-300 border border-amber-500/40 font-bold">
-                    {lang === 'en' ? 'Waiting...' : '等待對手...'}
-                  </span>
-                )}
-                {game.finalRoundTurnsLeft !== null && (
-                  <span className="text-[11px] px-2 py-0.5 rounded-full bg-rose-500/20 text-rose-300 border border-rose-500/40 font-bold animate-pulse">
-                    {lang === 'en'
-                      ? `Final (${game.finalRoundTurnsLeft})`
-                      : `最後回合 (${game.finalRoundTurnsLeft})`}
-                  </span>
-                )}
-              </div>
+              )}
+              {game.finalRoundTurnsLeft !== null && (
+                <span className="text-[11px] px-2 py-0.5 rounded-full bg-rose-500/20 text-rose-300 border border-rose-500/40 font-bold animate-pulse">
+                  {lang === 'en'
+                    ? `Final (${game.finalRoundTurnsLeft})`
+                    : `最後回合 (${game.finalRoundTurnsLeft})`}
+                </span>
+              )}
             </div>
           </div>
 
-          {/* Player Scoreboard Strip */}
-          <div className="flex items-center gap-1.5 overflow-x-auto max-w-full py-0.5">
-            {game.players.map((p, idx) => {
-              const isCurrent = idx === game.currentPlayerIndex;
-              return (
-                <div
-                  key={p.id}
-                  className={`flex items-center gap-1.5 px-2 py-0.5 rounded-lg text-xs border shrink-0 transition ${
-                    isCurrent
-                      ? 'bg-slate-800 border-amber-400/70 text-white shadow'
-                      : 'bg-slate-950/70 border-slate-800 text-slate-400'
-                  }`}
-                >
-                  <span
-                    className="w-2.5 h-2.5 rounded-full"
-                    style={{ backgroundColor: p.colorHex }}
-                  />
-                  <span className="font-semibold truncate max-w-[64px]">{p.name}</span>
-                  <span className="font-bold text-amber-400">{getPlayerLiveScore(p)}</span>
-                  <span className="text-[10px] text-slate-400 flex items-center gap-0.5">
-                    <Train className="w-3 h-3" />
-                    {p.trainsRemaining}
-                  </span>
-                </div>
-              );
-            })}
+          {/* Mobile / Tablet Compact Leaderboard Strip (Hidden on lg+ where Left Sidebar shows full leaderboard) */}
+          <div className="flex lg:hidden items-center gap-1.5 overflow-x-auto max-w-full py-0.5">
+            {[...game.players]
+              .sort((a, b) => getPlayerLiveScore(b) - getPlayerLiveScore(a))
+              .map((p, rankIdx) => {
+                const origIdx = game.players.findIndex((pl) => pl.id === p.id);
+                const isCurrent = origIdx === game.currentPlayerIndex;
+                return (
+                  <div
+                    key={p.id}
+                    className={`flex items-center gap-1.5 px-2 py-0.5 rounded-lg text-xs border shrink-0 transition ${
+                      isCurrent
+                        ? 'bg-[#263449] border-[#14B8A6] text-white shadow'
+                        : 'bg-[#101827] border-slate-700/80 text-slate-400'
+                    }`}
+                  >
+                    <span className="text-[10px] font-bold text-slate-500">#{rankIdx + 1}</span>
+                    <PlayerShapeIcon shape={getPlayerShape(origIdx, p.shape)} color={p.colorHex} size={13} />
+                    <span className="font-semibold truncate max-w-[58px]">{p.name}</span>
+                    <span className="font-bold text-[#14B8A6]">{getPlayerLiveScore(p)}</span>
+                  </div>
+                );
+              })}
           </div>
 
           {/* Utility Buttons + Language Toggle */}
           <div className="flex items-center gap-1">
             <button
               onClick={onToggleLang}
-              className="px-2 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-amber-300 text-xs font-bold cursor-pointer"
+              className="px-2 py-1.5 rounded-lg bg-[#263449] hover:bg-slate-700 text-[#14B8A6] text-xs font-bold cursor-pointer"
               title="Switch Language 切換語言"
             >
               {lang === 'zh' ? 'EN' : '繁'}
             </button>
             <button
               onClick={onOpenHowToPlay}
-              className="p-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-200 cursor-pointer"
+              className="p-1.5 rounded-lg bg-[#263449] hover:bg-slate-700 text-slate-200 cursor-pointer"
               title={lang === 'en' ? 'How to Play' : '玩法說明'}
             >
               <BookOpen className="w-4 h-4" />
             </button>
             <button
               onClick={onFinishEarly}
-              className="p-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-amber-400 cursor-pointer"
+              className="p-1.5 rounded-lg bg-[#263449] hover:bg-slate-700 text-amber-400 cursor-pointer"
               title={lang === 'en' ? 'End Game' : '結束遊戲並計分'}
             >
               <Flag className="w-4 h-4" />
             </button>
             <button
               onClick={onGoHome}
-              className="p-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-200 cursor-pointer"
+              className="p-1.5 rounded-lg bg-[#263449] hover:bg-slate-700 text-slate-200 cursor-pointer"
               title={lang === 'en' ? 'Home' : '返回首頁'}
             >
               <Home className="w-4 h-4" />
@@ -253,14 +253,14 @@ export const GameBoard: React.FC<GameBoardProps> = ({
 
       {/* Event / Bonus Toast Banner */}
       {game.lastEventBanner && (
-        <div className="shrink-0 bg-amber-500/15 border-b border-amber-500/30 px-3 py-1 text-center text-xs font-semibold text-amber-300 truncate">
+        <div className="shrink-0 bg-[#14B8A6]/15 border-b border-[#14B8A6]/30 px-3 py-1 text-center text-xs font-semibold text-teal-200 truncate">
           🚇 {game.lastEventBanner}
         </div>
       )}
 
       {/* Always-Visible Current Player Hand Bar */}
-      <div className="shrink-0 bg-slate-900/80 border-b border-slate-800/90 px-3 sm:px-4 py-1.5">
-        <div className="max-w-[1600px] mx-auto flex items-center gap-2 overflow-x-auto">
+      <div className="shrink-0 bg-[#1E293B]/70 border-b border-slate-800 px-3 sm:px-4 py-1.5">
+        <div className="max-w-[1680px] mx-auto flex items-center gap-2 overflow-x-auto">
           <span className="text-[11px] font-bold text-slate-300 shrink-0 flex items-center gap-1">
             🃏 {lang === 'en' ? `Hand (${currentPlayer.hand.length}):` : `手牌 (${currentPlayer.hand.length}):`}
           </span>
@@ -274,7 +274,7 @@ export const GameBoard: React.FC<GameBoardProps> = ({
                 .filter((c) => handCounts[c] > 0)
                 .map((color) => {
                   const st = TRAIN_CARD_STYLES[color];
-                  const labelText = lang === 'en' ? st.label.split(' ')[1] ?? st.label : st.label.split(' ')[0];
+                  const labelText = getCardLabel(color, lang);
                   return (
                     <span
                       key={`bar-${color}`}
@@ -292,18 +292,79 @@ export const GameBoard: React.FC<GameBoardProps> = ({
         </div>
       </div>
 
-      {/* Main Content — Frozen Map in Portrait + Narrower Card Panel in Landscape */}
+      {/* Main Content — Desktop 3-Column Strategy Dashboard + Mobile Frozen Light Map */}
       <main
-        className={`flex-1 min-h-0 max-w-[1600px] w-full mx-auto p-2 flex flex-col gap-2 ${
+        className={`flex-1 min-h-0 max-w-[1680px] w-full mx-auto p-2 flex flex-col gap-2 ${
           isFullMap
             ? 'md:grid md:grid-cols-1 landscape:grid landscape:grid-cols-1'
-            : 'md:grid md:grid-cols-[1fr_230px] landscape:grid landscape:grid-cols-[1fr_205px] xl:grid-cols-[1fr_265px]'
+            : 'md:grid md:grid-cols-[1fr_230px] landscape:grid landscape:grid-cols-[1fr_205px] lg:grid-cols-[215px_1fr_260px]'
         }`}
       >
+        {/* Desktop Left Live Leaderboard Sidebar */}
+        {!isFullMap && (
+          <aside className="hidden lg:flex flex-col bg-[#1E293B] border border-slate-700/80 rounded-xl p-3 overflow-y-auto gap-2">
+            <div className="text-[11px] font-extrabold uppercase tracking-wider text-[#94A3B8] pb-1 border-b border-slate-700/80">
+              {lang === 'en' ? 'Live Leaderboard' : '即時排行榜'}
+            </div>
+            {[...game.players]
+              .sort((a, b) => getPlayerLiveScore(b) - getPlayerLiveScore(a))
+              .map((p, rankIdx) => {
+                const origIdx = game.players.findIndex((pl) => pl.id === p.id);
+                const isActive = origIdx === game.currentPlayerIndex;
+                const isSelf = p.id === (localPlayerId ?? currentPlayer.id);
+                return (
+                  <div
+                    key={p.id}
+                    className={`p-2.5 rounded-xl border transition ${
+                      isActive
+                        ? 'bg-[#263449] border-[#14B8A6] shadow-md'
+                        : 'bg-[#101827]/70 border-slate-800'
+                    }`}
+                  >
+                    <div className="flex items-center justify-between gap-1.5">
+                      <div className="flex items-center gap-2 min-w-0">
+                        <span className="text-xs font-extrabold text-[#94A3B8] w-4">
+                          #{rankIdx + 1}
+                        </span>
+                        <PlayerShapeIcon shape={getPlayerShape(origIdx, p.shape)} color={p.colorHex} size={16} />
+                        <span className="font-bold text-xs text-white truncate">{p.name}</span>
+                      </div>
+                      <span className="text-sm font-extrabold text-[#14B8A6]">
+                        {getPlayerLiveScore(p)}
+                      </span>
+                    </div>
+                    <div className="mt-1.5 flex items-center justify-between text-[10px] text-[#94A3B8]">
+                      <span className="truncate">
+                        📍 {getCityDisplayName(p.currentStationId ?? 'central')}
+                      </span>
+                      <span className="flex items-center gap-0.5 shrink-0">
+                        <Train className="w-3 h-3" /> {p.trainsRemaining}
+                      </span>
+                    </div>
+                    {(isActive || isSelf) && (
+                      <div className="mt-1 flex items-center gap-1">
+                        {isActive && (
+                          <span className="text-[9px] px-1.5 py-0.5 rounded bg-[#14B8A6]/20 text-[#14B8A6] font-bold">
+                            {lang === 'en' ? 'ACTIVE TURN' : '目前回合'}
+                          </span>
+                        )}
+                        {isSelf && (
+                          <span className="text-[9px] px-1.5 py-0.5 rounded bg-slate-700 text-slate-200 font-bold">
+                            {lang === 'en' ? 'YOU' : '你'}
+                          </span>
+                        )}
+                      </div>
+                    )}
+                  </div>
+                );
+              })}
+          </aside>
+        )}
+
         {/* Map Column (Frozen at top in portrait!) */}
         <div className={`min-w-0 flex flex-col gap-2 ${isFullMap ? 'flex-1 min-h-0' : 'shrink-0 md:h-full landscape:h-full'}`}>
           <div
-            className={`w-full ${
+            className={`w-full rounded-xl overflow-hidden shadow-inner ${
               isFullMap
                 ? 'flex-1 min-h-0'
                 : 'h-[36vh] min-h-[210px] max-h-[340px] md:h-full md:max-h-none landscape:h-full landscape:max-h-none'
@@ -312,6 +373,8 @@ export const GameBoard: React.FC<GameBoardProps> = ({
             <USAMap
               players={game.players}
               currentPlayer={currentPlayer}
+              activePlayerId={activePlayer.id}
+              localPlayerId={localPlayerId}
               claimedRoutes={game.claimedRoutes}
               canAct={canStartAction}
               selectedRouteId={selectedRoute?.id ?? null}

@@ -24,62 +24,61 @@ export const HomeScreen: React.FC<HomeScreenProps> = ({
 }) => {
   const isEn = lang === 'en';
   return (
-    <div className="min-h-screen bg-slate-950 text-slate-100 flex flex-col items-center justify-center p-4 relative overflow-hidden">
-      {/* Decorative ambient gradients */}
-      <div className="pointer-events-none absolute -top-32 -left-32 w-96 h-96 bg-red-600/20 rounded-full blur-3xl" />
-      <div className="pointer-events-none absolute -bottom-32 -right-32 w-96 h-96 bg-blue-600/20 rounded-full blur-3xl" />
-
-      <div className="relative z-10 w-full max-w-lg bg-slate-900/90 backdrop-blur border border-slate-800 rounded-2xl p-6 sm:p-8 shadow-2xl">
+    <div className="min-h-screen bg-[#101827] text-[#F8FAFC] flex flex-col items-center justify-center p-4 relative overflow-hidden">
+      <div className="relative z-10 w-full max-w-lg bg-[#1E293B] border border-slate-700/80 rounded-2xl p-6 sm:p-8 shadow-2xl">
         <button
           onClick={onToggleLang}
-          className="absolute top-4 right-4 px-2.5 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 border border-slate-700 text-xs font-bold text-amber-300 cursor-pointer transition"
+          className="absolute top-4 right-4 px-2.5 py-1 rounded-lg bg-[#263449] hover:bg-slate-700 border border-slate-600 text-xs font-bold text-[#14B8A6] cursor-pointer transition"
         >
           {isEn ? '繁中' : 'EN'}
         </button>
 
         <div className="flex flex-col items-center text-center">
-          <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-red-500/15 border border-red-500/30 text-red-400 text-xs font-semibold tracking-wider uppercase mb-4">
-            <span>🚇</span> {isEn ? 'HK MTR Edition' : '香港地鐵特別版'} <span>🇭🇰</span>
+          <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-[#14B8A6]/15 border border-[#14B8A6]/40 text-[#14B8A6] text-[11px] font-bold tracking-widest uppercase mb-4">
+            {isEn ? 'HONG KONG STRATEGY BOARD GAME' : '香港港鐵策略桌遊'}
           </div>
 
-          <h1 className="text-4xl sm:text-5xl font-bold tracking-tight text-white">
-            {isEn ? 'HK MTR Rail Quest' : '香港地鐵大冒險'}
+          <h1 className="text-4xl sm:text-5xl font-extrabold tracking-tight text-white">
+            MTR RUSH
           </h1>
-          <p className="mt-3 text-sm sm:text-base text-slate-400 max-w-md">
+          <div className="mt-1.5 text-xs sm:text-sm font-bold tracking-[0.2em] uppercase text-[#14B8A6]">
+            {isEn ? 'PLAN YOUR ROUTE. OWN THE CITY.' : '規劃路線・稱霸全城'}
+          </div>
+          <p className="mt-3 text-sm text-[#94A3B8] max-w-md">
             {isEn
-              ? 'Claim MTR routes across 35 Hong Kong stations, complete destination missions, and conquer 6 MTR Line Challenges!'
-              : '穿梭港島、九龍、新界及大嶼山 35 個港鐵車站！佔領路線、完成目的地任務，挑戰 6 大地鐵幹線與港鐵特別事件卡。'}
+              ? 'Compete across 36 authentic Hong Kong MTR stations, claim iconic railway lines, and outsmart rivals on a live metropolitan map.'
+              : '穿梭 36 個真實香港港鐵車站，佔領港鐵幹線、完成秘密目的地任務，與好友或電腦即時鬥智！'}
           </p>
 
-          <div className="mt-6 grid grid-cols-3 gap-2 w-full text-center">
-            <div className="bg-slate-950/70 border border-slate-800 rounded-xl p-2.5">
-              <div className="text-lg font-bold text-red-400">19</div>
-              <div className="text-[11px] text-slate-400">{isEn ? 'Interchanges' : '轉車樞紐站'}</div>
+          <div className="mt-6 grid grid-cols-3 gap-2.5 w-full text-center">
+            <div className="bg-[#263449] border border-slate-700/70 rounded-xl p-2.5">
+              <div className="text-lg font-extrabold text-[#14B8A6]">20</div>
+              <div className="text-[11px] text-[#94A3B8]">{isEn ? 'Interchanges' : '轉車樞紐站'}</div>
             </div>
-            <div className="bg-slate-950/70 border border-slate-800 rounded-xl p-2.5">
-              <div className="text-lg font-bold text-sky-400">2–5</div>
-              <div className="text-[11px] text-slate-400">{isEn ? 'Players' : '位玩家對戰'}</div>
+            <div className="bg-[#263449] border border-slate-700/70 rounded-xl p-2.5">
+              <div className="text-lg font-extrabold text-white">2–5</div>
+              <div className="text-[11px] text-[#94A3B8]">{isEn ? 'Players' : '位玩家對戰'}</div>
             </div>
-            <div className="bg-slate-950/70 border border-slate-800 rounded-xl p-2.5">
-              <div className="text-lg font-bold text-amber-400">6</div>
-              <div className="text-[11px] text-slate-400">{isEn ? 'Line Challenges' : '地鐵路線挑戰'}</div>
+            <div className="bg-[#263449] border border-slate-700/70 rounded-xl p-2.5">
+              <div className="text-lg font-extrabold text-amber-400">6</div>
+              <div className="text-[11px] text-[#94A3B8]">{isEn ? 'Line Bonuses' : '地鐵路線挑戰'}</div>
             </div>
           </div>
 
-          <div className="mt-7 w-full space-y-3">
+          <div className="mt-7 w-full space-y-2.5">
             {hasSavedGame && (
               <button
                 onClick={onContinueGame}
-                className="w-full flex items-center justify-center gap-2.5 py-3.5 px-5 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white font-semibold shadow-lg shadow-emerald-900/30 transition cursor-pointer"
+                className="w-full flex items-center justify-center gap-2.5 py-3 px-5 rounded-xl bg-[#263449] hover:bg-slate-700 border border-[#14B8A6]/50 text-white font-semibold transition cursor-pointer"
               >
-                <RotateCcw className="w-5 h-5" />
+                <RotateCcw className="w-4 h-4 text-[#14B8A6]" />
                 {isEn ? 'Continue Saved Game' : '繼續上次遊戲'}
               </button>
             )}
 
             <button
               onClick={onOpenOnline}
-              className="w-full flex items-center justify-center gap-2.5 py-3.5 px-5 rounded-xl bg-gradient-to-r from-emerald-600 to-teal-500 hover:from-emerald-500 hover:to-teal-400 text-white font-bold shadow-lg shadow-emerald-900/30 transition cursor-pointer"
+              className="w-full flex items-center justify-center gap-2.5 py-3.5 px-5 rounded-xl bg-[#14B8A6] hover:bg-teal-400 text-slate-950 font-extrabold shadow-lg transition cursor-pointer"
             >
               <Wifi className="w-5 h-5" />
               {isEn ? 'Online Multiplayer' : '跨手機連線對戰'}
@@ -87,23 +86,23 @@ export const HomeScreen: React.FC<HomeScreenProps> = ({
 
             <button
               onClick={onNewGame}
-              className="w-full flex items-center justify-center gap-2.5 py-3.5 px-5 rounded-xl bg-gradient-to-r from-red-600 to-rose-500 hover:from-red-500 hover:to-rose-400 text-white font-bold shadow-lg shadow-red-900/30 transition cursor-pointer"
+              className="w-full flex items-center justify-center gap-2.5 py-3.5 px-5 rounded-xl bg-[#263449] hover:bg-slate-700 border border-slate-600 text-white font-bold transition cursor-pointer"
             >
-              <Play className="w-5 h-5 fill-current" />
-              {isEn ? 'Pass & Play (Same Device)' : '同機多人對戰'}
+              <Play className="w-5 h-5 fill-current text-[#14B8A6]" />
+              {isEn ? 'Pass & Play / Solo vs CPU' : '同機對戰 / 單人挑戰電腦'}
             </button>
 
-            <div className="grid grid-cols-2 gap-3">
+            <div className="grid grid-cols-2 gap-2.5 pt-1">
               <button
                 onClick={onOpenHowToPlay}
-                className="flex items-center justify-center gap-2 py-3 px-4 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-100 font-medium border border-slate-700 transition cursor-pointer"
+                className="flex items-center justify-center gap-2 py-2.5 px-4 rounded-xl bg-[#101827] hover:bg-slate-800 text-[#F8FAFC] text-sm font-medium border border-slate-700 transition cursor-pointer"
               >
-                <BookOpen className="w-4 h-4 text-sky-400" />
+                <BookOpen className="w-4 h-4 text-[#14B8A6]" />
                 {isEn ? 'How to Play' : '玩法說明'}
               </button>
               <button
                 onClick={onOpenHistory}
-                className="flex items-center justify-center gap-2 py-3 px-4 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-100 font-medium border border-slate-700 transition cursor-pointer"
+                className="flex items-center justify-center gap-2 py-2.5 px-4 rounded-xl bg-[#101827] hover:bg-slate-800 text-[#F8FAFC] text-sm font-medium border border-slate-700 transition cursor-pointer"
               >
                 <Trophy className="w-4 h-4 text-amber-400" />
                 {isEn ? 'Game History' : '對戰紀錄'}
@@ -111,12 +110,12 @@ export const HomeScreen: React.FC<HomeScreenProps> = ({
             </div>
           </div>
 
-          <div className="mt-6 flex items-center gap-4 text-xs text-slate-500">
+          <div className="mt-6 flex items-center gap-4 text-xs text-[#94A3B8]">
             <span className="flex items-center gap-1">
-              <Train className="w-3.5 h-3.5" /> {isEn ? '30 Trains / Player' : '每人 30 列列車'}
+              <Train className="w-3.5 h-3.5 text-[#14B8A6]" /> {isEn ? '30 Trains / Player' : '每人 30 列列車'}
             </span>
             <span className="flex items-center gap-1">
-              <MapPin className="w-3.5 h-3.5" /> {isEn ? '35 MTR Stations' : '35 個港鐵車站'}
+              <MapPin className="w-3.5 h-3.5 text-[#14B8A6]" /> {isEn ? '36 MTR Stations' : '36 個港鐵車站'}
             </span>
           </div>
         </div>

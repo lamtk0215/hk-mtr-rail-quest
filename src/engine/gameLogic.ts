@@ -124,12 +124,15 @@ export function createNewGame(playersInput: PlayerSetupInput[]): GameState {
 
     const missions = missionDeck.splice(0, STARTING_MISSIONS);
 
+    const shapes = ['circle', 'triangle', 'square', 'diamond', 'pentagon'] as const;
     return {
       id: `p-${idx + 1}-${uid()}`,
       name: p.name.trim() || (p.isBot ? `CPU ${idx + 1}` : `Player ${idx + 1}`),
       colorId: colorObj.id,
       colorHex: colorObj.hex,
+      shape: shapes[idx % shapes.length],
       isBot: Boolean(p.isBot),
+      currentStationId: 'central',
       trainsRemaining: STARTING_TRAINS,
       hand: handRes.drawn,
       missions,

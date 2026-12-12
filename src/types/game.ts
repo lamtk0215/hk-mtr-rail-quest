@@ -77,12 +77,17 @@ export interface PlayerColorOption {
   textClass: string;
 }
 
+export type PlayerShape = 'circle' | 'triangle' | 'square' | 'diamond' | 'pentagon';
+
 export interface Player {
   id: string;
   name: string;
   colorId: string;
   colorHex: string;
+  shape?: PlayerShape;
   isBot?: boolean;
+  currentStationId?: string;
+  lastRouteId?: string;
   trainsRemaining: number;
   hand: TrainColor[];
   missions: DestinationMission[];
